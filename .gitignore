@@ -1,6 +1,40 @@
-# Visual Studio
-.vs/
+# Build results
 bin/
 obj/
-*.user
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+
+# Visual Studio cache/options
+.vs/
 *.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# NuGet
+packages/
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Build logs
+*.log
+
+# Rider / VS Code (in case you or teammates ever use them)
+.idea/
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Test results
+TestResults/
+
+# Publish output
+publish/
+*.pubxml
