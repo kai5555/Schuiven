@@ -38,3 +38,8 @@ TestResults/
 # Publish output
 publish/
 *.pubxml
+
+# Environment variables
+.env
+*.env
+.env.local
