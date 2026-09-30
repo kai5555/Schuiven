@@ -3,10 +3,43 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Project1.ViewModels"
         xmlns:local="clr-namespace:Project1"
+        xmlns:helix="http://helix-toolkit.org/wpf"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
+        <Window.DataContext>
+            <vm:MainViewModel/>
+        </Window.DataContext>
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="260"/>
+        </Grid.ColumnDefinitions>
 
+        <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
+                           ShowViewCube="False" ShowCoordinateSystem="False">
+            <helix:HelixViewport3D.Camera>
+                <PerspectiveCamera Position="4,3,5" LookDirection="-4,-3,-5"
+                               UpDirection="0,1,0" FieldOfView="45"/>
+            </helix:HelixViewport3D.Camera>
+
+            <ModelVisual3D Content="{Binding Lights}"/>
+            <ModelVisual3D Content="{Binding Cube}"/>
+        </helix:HelixViewport3D>
+
+        <StackPanel Grid.Column="1" Margin="12">
+            <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,0,0,4"/>
+            <TextBlock Text="Rechtermuisknop slepen: draaien" />
+            <TextBlock Text="Scrollwiel: zoomen" />
+            <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
+            <CheckBox Content="Textures gebruiken" IsChecked="{Binding UseTextures}" Margin="0,16,0,0"/>
+            <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
+            <TextBlock Text="Ambient"/>
+            <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
+            <TextBlock Text="Directional"/>
+            <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
+            <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}" Margin="0,8,0,0"/>
+        </StackPanel>
     </Grid>
 </Window>
