@@ -34,6 +34,12 @@
             <TextBlock Text="Scrollwiel: zoomen" />
             <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
             <CheckBox Content="Textures gebruiken" IsChecked="{Binding UseTextures}" Margin="0,16,0,0"/>
+            <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
+            <TextBlock Text="Ambient"/>
+            <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
+            <TextBlock Text="Directional"/>
+            <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
+            <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}" Margin="0,8,0,0"/>
         </StackPanel>
     </Grid>
 </Window>

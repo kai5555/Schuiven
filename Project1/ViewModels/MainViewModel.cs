@@ -1,11 +1,44 @@
 ﻿using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using Project1.Rendering;
+using System.Windows.Input;
 
 namespace Project1.ViewModels;
 
 public class MainViewModel : ViewModelBase
 {
+    private const double DefaultAmbient = 64;
+    private const double DefaultDirectional = 255;
+
+    private double _ambientIntensity = DefaultAmbient;
+    public double AmbientIntensity
+    {
+        get => _ambientIntensity;
+        set
+        {
+            if (SetProperty(ref _ambientIntensity, value))
+                _ambientLight.Color = Gray(value);
+        }
+    }
+
+    private double _directionalIntensity = DefaultDirectional;
+    public double DirectionalIntensity
+    {
+        get => _directionalIntensity;
+        set
+        {
+            if (SetProperty(ref _directionalIntensity, value))
+                _directionalLight.Color = Gray(value);
+        }
+    }
+
+    public ICommand ResetLightsCommand { get; }
+
+    private static Color Gray(double value)
+    {
+        byte v = (byte)Math.Clamp(value, 0, 255);
+        return Color.FromRgb(v, v, v);
+    }
     private bool _useTextures;
     public bool UseTextures
     {
@@ -32,5 +65,10 @@ public class MainViewModel : ViewModelBase
     {
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
+        ResetLightsCommand = new RelayCommand(() =>
+        {
+            AmbientIntensity = DefaultAmbient;
+            DirectionalIntensity = DefaultDirectional;
+        });
     }
 }
