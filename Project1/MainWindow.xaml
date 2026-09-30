@@ -33,6 +33,7 @@
             <TextBlock Text="Rechtermuisknop slepen: draaien" />
             <TextBlock Text="Scrollwiel: zoomen" />
             <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
+            <CheckBox Content="Textures gebruiken" IsChecked="{Binding UseTextures}" Margin="0,16,0,0"/>
         </StackPanel>
     </Grid>
 </Window>

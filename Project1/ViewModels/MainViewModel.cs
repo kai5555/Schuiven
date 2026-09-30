@@ -6,6 +6,16 @@ namespace Project1.ViewModels;
 
 public class MainViewModel : ViewModelBase
 {
+    private bool _useTextures;
+    public bool UseTextures
+    {
+        get => _useTextures;
+        set
+        {
+            if (SetProperty(ref _useTextures, value))
+                Cube = CubeBuilder.Create(2, value ? CubeMaterials.Textured() : CubeMaterials.Colored());
+        }
+    }
     private readonly AmbientLight _ambientLight = new(Color.FromRgb(64, 64, 64));
     private readonly DirectionalLight _directionalLight = new(Colors.White, new Vector3D(-1, -2, -3));
 
