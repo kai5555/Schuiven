@@ -5,12 +5,33 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:Project1.ViewModels"
         xmlns:local="clr-namespace:Project1"
+        xmlns:helix="http://helix-toolkit.org/wpf"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
         <Window.DataContext>
             <vm:MainViewModel/>
         </Window.DataContext>
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="260"/>
+        </Grid.ColumnDefinitions>
 
+        <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
+                           ShowViewCube="False" ShowCoordinateSystem="False">
+            <helix:HelixViewport3D.Camera>
+                <PerspectiveCamera Position="4,3,5" LookDirection="-4,-3,-5"
+                               UpDirection="0,1,0" FieldOfView="45"/>
+            </helix:HelixViewport3D.Camera>
+
+            <ModelVisual3D Content="{Binding Lights}"/>
+        </helix:HelixViewport3D>
+
+        <StackPanel Grid.Column="1" Margin="12">
+            <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,0,0,4"/>
+            <TextBlock Text="Rechtermuisknop slepen: draaien" />
+            <TextBlock Text="Scrollwiel: zoomen" />
+            <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
+        </StackPanel>
     </Grid>
 </Window>
