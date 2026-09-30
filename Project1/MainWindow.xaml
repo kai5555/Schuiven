@@ -25,6 +25,7 @@
             </helix:HelixViewport3D.Camera>
 
             <ModelVisual3D Content="{Binding Lights}"/>
+            <ModelVisual3D Content="{Binding Cube}"/>
         </helix:HelixViewport3D>
 
         <StackPanel Grid.Column="1" Margin="12">
