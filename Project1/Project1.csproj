@@ -37,4 +37,10 @@
     <Resource Include="Assets\top.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Levels\worlds.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

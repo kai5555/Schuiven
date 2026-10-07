@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using Project1.Rendering;
 using Schuiven.Game.Worlds;
+using Schuiven.Data;
 
 namespace Project1.ViewModels;
 
@@ -11,8 +12,7 @@ public class MainViewModel : ViewModelBase
 {
     // ---------- World data ----------
 
-    private readonly IWorldRepository _worldRepository;
-
+    private readonly WorldLoader _worldLoader;
     public ObservableCollection<WorldDefinition> Worlds { get; } = new();
 
     private string _statusMessage = "Werelden laden...";
@@ -78,9 +78,9 @@ public class MainViewModel : ViewModelBase
 
     // ---------- Constructor & methods ----------
 
-    public MainViewModel(IWorldRepository worldRepository)
+    public MainViewModel(WorldLoader worldLoader)
     {
-        _worldRepository = worldRepository;
+        _worldLoader = worldLoader;
 
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
@@ -94,13 +94,19 @@ public class MainViewModel : ViewModelBase
 
     public async Task LoadWorldsAsync()
     {
-        var worlds = await _worldRepository.GetWorldsAsync();
+        StatusMessage = "Werelden laden...";
+        var result = await _worldLoader.LoadAsync();
 
         Worlds.Clear();
-        foreach (var world in worlds)
+        foreach (var world in result.Worlds)
             Worlds.Add(world);
 
-        StatusMessage = $"{worlds.Count} werelden geladen.";
+        StatusMessage = result.Source switch
+        {
+            WorldSource.Online => $"{result.Worlds.Count} werelden geladen uit de databank.",
+            WorldSource.Local => "De online databank is niet bereikbaar. Je speelt met de lokale werelden.",
+            _ => "Er konden geen werelden geladen worden."
+        };
     }
 
     private static Color Gray(double value)
