@@ -8,9 +8,6 @@
         xmlns:helix="http://helix-toolkit.org/wpf"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-        <Window.DataContext>
-            <vm:MainViewModel/>
-        </Window.DataContext>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -40,6 +37,8 @@
             <TextBlock Text="Directional"/>
             <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
             <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}" Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding StatusMessage}" Margin="0,16,0,4" TextWrapping="Wrap"/>
+            <ListBox ItemsSource="{Binding Worlds}" DisplayMemberPath="Name" Height="150"/>
         </StackPanel>
     </Grid>
 </Window>
