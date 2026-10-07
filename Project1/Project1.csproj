@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Schuiven.Data\Schuiven.Data.csproj" />
+    <ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\back.png" />
     <Resource Include="Assets\bottom.png" />
     <Resource Include="Assets\front.png" />

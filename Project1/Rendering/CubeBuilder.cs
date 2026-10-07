@@ -6,7 +6,6 @@ namespace Project1.Rendering;
 
 public static class CubeBuilder
 {
-    // Order of materials: front, back, right, left, top, bottom
     public static Model3DGroup Create(double size, IReadOnlyList<Material> faceMaterials)
     {
         if (faceMaterials.Count != 6)
