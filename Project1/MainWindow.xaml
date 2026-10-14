@@ -3,23 +3,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:Project1.ViewModels"
-        xmlns:local="clr-namespace:Project1"
         xmlns:helix="http://helix-toolkit.org/wpf"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Schuiven" Height="700" Width="1150"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="280"/>
         </Grid.ColumnDefinitions>
 
         <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
-                           ShowViewCube="False" ShowCoordinateSystem="False">
+                               ShowViewCube="False" ShowCoordinateSystem="False">
             <helix:HelixViewport3D.Camera>
                 <!-- Looks at the middle of a 16 x 9 grid from the front and above -->
                 <PerspectiveCamera Position="7.5,16,22" LookDirection="0,-16,-18"
-                       UpDirection="0,1,0" FieldOfView="45"/>
+                                   UpDirection="0,1,0" FieldOfView="45"/>
             </helix:HelixViewport3D.Camera>
 
             <ModelVisual3D Content="{Binding Lights}"/>
@@ -27,19 +26,44 @@
             <ModelVisual3D Content="{Binding DynamicScene}"/>
         </helix:HelixViewport3D>
 
-        <StackPanel Grid.Column="1" Margin="12">
-            <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,0,0,4"/>
-            <TextBlock Text="Rechtermuisknop slepen: draaien" />
-            <TextBlock Text="Scrollwiel: zoomen" />
-            <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
-            <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
-            <TextBlock Text="Ambient"/>
-            <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
-            <TextBlock Text="Directional"/>
-            <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
-            <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}" Margin="0,8,0,0"/>
-            <TextBlock Text="{Binding StatusMessage}" Margin="0,16,0,4" TextWrapping="Wrap"/>
-            <ListBox ItemsSource="{Binding Worlds}" DisplayMemberPath="Name" Height="150"/>
-        </StackPanel>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12">
+                <!-- Progress -->
+                <TextBlock Text="{Binding LevelText}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding GameMessage}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Herstart (R)" Command="{Binding RestartCommand}"
+                            Focusable="False" Padding="8,2"/>
+                    <Button Content="Volgende wereld (Enter)" Command="{Binding NextWorldCommand}"
+                            Focusable="False" Padding="8,2" Margin="8,0,0,0"/>
+                </StackPanel>
+
+                <TextBlock Text="Werelden" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ListBox ItemsSource="{Binding Worlds}" DisplayMemberPath="Name"
+                         SelectedIndex="{Binding CurrentLevelIndex, Mode=OneWay}"
+                         IsHitTestVisible="False" Focusable="False" Height="170"/>
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                           FontSize="11" Foreground="Gray" Margin="0,4,0,0"/>
+
+                <!-- Controls -->
+                <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Pijltjestoetsen: speler bewegen"/>
+                <TextBlock Text="R: wereld herstarten"/>
+                <TextBlock Text="Enter: volgende wereld (na winnen)"/>
+                <TextBlock Text="Rechtermuisknop slepen: camera draaien"/>
+                <TextBlock Text="Scrollwiel: zoomen"/>
+                <TextBlock Text="Middelste muisknop slepen: camera verplaatsen"/>
+
+                <!-- Lighting -->
+                <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Ambient"/>
+                <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
+                <TextBlock Text="Directional"/>
+                <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
+                <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}"
+                        Focusable="False" Margin="0,8,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Window>
