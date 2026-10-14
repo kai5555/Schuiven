@@ -7,5 +7,6 @@
   <Project Path="Project1/Project1.csproj" />
   <Project Path="Project2/Project2.csproj" />
   <Project Path="Schuiven.Data/Schuiven.Data.csproj" Id="af39a75c-f11f-4c31-a8a6-b6671de69c3b" />
+  <Project Path="Schuiven.Game.Tests/Schuiven.Game.Tests.csproj" Id="2e91f398-369f-4aef-a617-d14f3ba120e6" />
   <Project Path="Schuiven.Game/Schuiven.Game.csproj" Id="041150fd-a99a-434c-8bc4-7d7b18892fa9" />
 </Solution>
