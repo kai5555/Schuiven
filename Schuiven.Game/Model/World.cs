@@ -1,0 +1,55 @@
+﻿namespace Schuiven.Game.Model;
+
+public sealed class World
+{
+    private readonly bool[,] _walls; // [row, column]
+    private readonly HashSet<Position> _boxes;
+
+    public World(string name, int rows, int columns,
+                 IEnumerable<Position> walls, IEnumerable<Position> boxes, Position playerStart)
+    {
+        if (rows <= 0) throw new ArgumentOutOfRangeException(nameof(rows));
+        if (columns <= 0) throw new ArgumentOutOfRangeException(nameof(columns));
+
+        Name = name;
+        Rows = rows;
+        Columns = columns;
+
+        _walls = new bool[rows, columns];
+        foreach (var wall in walls)
+        {
+            EnsureInside(wall, nameof(walls));
+            _walls[wall.Row, wall.Column] = true;
+        }
+
+        _boxes = new HashSet<Position>();
+        foreach (var box in boxes)
+        {
+            EnsureInside(box, nameof(boxes));
+            _boxes.Add(box);
+        }
+
+        EnsureInside(playerStart, nameof(playerStart));
+        Player = playerStart;
+    }
+
+    public string Name { get; }
+    public int Rows { get; }
+    public int Columns { get; }
+    public Position Player { get; private set; }
+    public IReadOnlyCollection<Position> Boxes => _boxes;
+
+    public bool IsInside(Position position) =>
+        position.Row >= 0 && position.Row < Rows &&
+        position.Column >= 0 && position.Column < Columns;
+
+    public bool IsWall(Position position) => IsInside(position) && _walls[position.Row, position.Column];
+
+    public bool HasBox(Position position) => _boxes.Contains(position);
+
+    private void EnsureInside(Position position, string parameterName)
+    {
+        if (!IsInside(position))
+            throw new ArgumentException($"Position {position} is outside the {Rows}x{Columns} grid.", parameterName);
+    }
+}
