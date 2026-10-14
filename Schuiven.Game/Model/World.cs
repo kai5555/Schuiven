@@ -47,6 +47,33 @@ public sealed class World
 
     public bool HasBox(Position position) => _boxes.Contains(position);
 
+    public MoveResult TryMove(Direction direction)
+    {
+        var target = Player.Step(direction);
+
+        // Never off the grid, never through a wall
+        if (!IsInside(target) || IsWall(target))
+            return MoveResult.Blocked;
+
+        // Empty cell: just walk
+        if (!HasBox(target))
+        {
+            Player = target;
+            return MoveResult.Moved;
+        }
+
+        // A box: it moves one cell further in the same direction, if that cell is free.
+        // If the next cell holds another box, the move is refused: never two boxes at once.
+        var boxTarget = target.Step(direction);
+        if (!IsInside(boxTarget) || IsWall(boxTarget) || HasBox(boxTarget))
+            return MoveResult.Blocked;
+
+        _boxes.Remove(target);
+        _boxes.Add(boxTarget);
+        Player = target;
+        return MoveResult.PushedBox;
+    }
+
     private void EnsureInside(Position position, string parameterName)
     {
         if (!IsInside(position))
