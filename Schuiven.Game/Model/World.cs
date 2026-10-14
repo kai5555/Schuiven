@@ -5,6 +5,8 @@ public sealed class World
     private readonly bool[,] _walls; // [row, column]
     private readonly HashSet<Position> _boxes;
 
+    public bool IsWon => Player.Column == Columns - 1;
+
     public World(string name, int rows, int columns,
                  IEnumerable<Position> walls, IEnumerable<Position> boxes, Position playerStart)
     {
@@ -49,6 +51,9 @@ public sealed class World
 
     public MoveResult TryMove(Direction direction)
     {
+        if (IsWon)
+            return MoveResult.Blocked;
+
         var target = Player.Step(direction);
 
         // Never off the grid, never through a wall
