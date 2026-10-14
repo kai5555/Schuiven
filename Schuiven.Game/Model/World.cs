@@ -4,6 +4,8 @@ public sealed class World
 {
     private readonly bool[,] _walls; // [row, column]
     private readonly HashSet<Position> _boxes;
+    private readonly Position _playerStart;
+    private readonly List<Position> _boxStarts = new();
 
     public bool IsWon => Player.Column == Columns - 1;
 
@@ -29,10 +31,12 @@ public sealed class World
         {
             EnsureInside(box, nameof(boxes));
             _boxes.Add(box);
+            _boxStarts.Add(box);
         }
 
         EnsureInside(playerStart, nameof(playerStart));
         Player = playerStart;
+        _playerStart = playerStart;
     }
 
     public string Name { get; }
@@ -77,6 +81,12 @@ public sealed class World
         _boxes.Add(boxTarget);
         Player = target;
         return MoveResult.PushedBox;
+    }
+    public void Restart()
+    {
+        _boxes.Clear();
+        _boxes.UnionWith(_boxStarts);
+        Player = _playerStart;
     }
 
     private void EnsureInside(Position position, string parameterName)
