@@ -2,7 +2,7 @@
 
 voorlopig hier: textures komen van polyhaven
 
-To run: copy Project1/.env.example to Project1/.env and fill in the connection string."
+To run: copy Project1/.env.example to Project1/.env and fill in the connection string.
 
 ## Map format (from the worlds collection)
 - length = number of columns (16), width = number of rows (9)
