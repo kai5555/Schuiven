@@ -17,12 +17,14 @@
         <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
                            ShowViewCube="False" ShowCoordinateSystem="False">
             <helix:HelixViewport3D.Camera>
-                <PerspectiveCamera Position="4,3,5" LookDirection="-4,-3,-5"
-                               UpDirection="0,1,0" FieldOfView="45"/>
+                <!-- Looks at the middle of a 16 x 9 grid from the front and above -->
+                <PerspectiveCamera Position="7.5,16,22" LookDirection="0,-16,-18"
+                       UpDirection="0,1,0" FieldOfView="45"/>
             </helix:HelixViewport3D.Camera>
 
             <ModelVisual3D Content="{Binding Lights}"/>
-            <ModelVisual3D Content="{Binding Cube}"/>
+            <ModelVisual3D Content="{Binding StaticScene}"/>
+            <ModelVisual3D Content="{Binding DynamicScene}"/>
         </helix:HelixViewport3D>
 
         <StackPanel Grid.Column="1" Margin="12">
@@ -30,7 +32,6 @@
             <TextBlock Text="Rechtermuisknop slepen: draaien" />
             <TextBlock Text="Scrollwiel: zoomen" />
             <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
-            <CheckBox Content="Textures gebruiken" IsChecked="{Binding UseTextures}" Margin="0,16,0,0"/>
             <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
             <TextBlock Text="Ambient"/>
             <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>

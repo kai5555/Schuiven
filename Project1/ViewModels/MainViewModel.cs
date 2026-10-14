@@ -3,8 +3,9 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using Project1.Rendering;
-using Schuiven.Game.Worlds;
 using Schuiven.Data;
+using Schuiven.Game.Model;
+using Schuiven.Game.Worlds;
 
 namespace Project1.ViewModels;
 
@@ -21,6 +22,47 @@ public class MainViewModel : ViewModelBase
         get => _statusMessage;
         private set => SetProperty(ref _statusMessage, value);
     }
+
+    // ---------- Game ----------
+
+    private readonly WorldRenderer _renderer;
+    private readonly WorldTheme _theme;
+    private GameSession? _session;
+
+    private Model3D _staticScene = new Model3DGroup();
+    public Model3D StaticScene
+    {
+        get => _staticScene;
+        private set => SetProperty(ref _staticScene, value);
+    }
+
+    private Model3D _dynamicScene = new Model3DGroup();
+    public Model3D DynamicScene
+    {
+        get => _dynamicScene;
+        private set => SetProperty(ref _dynamicScene, value);
+    }
+
+    public int CurrentLevelIndex => _session?.LevelIndex ?? -1;
+
+    public string LevelText => _session is null
+        ? ""
+        : $"Wereld {_session.LevelIndex + 1} van {_session.LevelCount}: {_session.CurrentWorld.Name}";
+
+    public string GameMessage => _session switch
+    {
+        null => "",
+        { IsFinished: true } => "Proficiat, je hebt alle werelden uitgespeeld!",
+        { CanGoToNextWorld: true } => "Gewonnen! Druk op Enter voor de volgende wereld.",
+        _ => "Bereik de gele kolom rechts om te winnen."
+    };
+
+    public ICommand MoveUpCommand { get; }
+    public ICommand MoveDownCommand { get; }
+    public ICommand MoveLeftCommand { get; }
+    public ICommand MoveRightCommand { get; }
+    public ICommand RestartCommand { get; }
+    public ICommand NextWorldCommand { get; }
 
     // ---------- Lights ----------
 
@@ -56,31 +98,13 @@ public class MainViewModel : ViewModelBase
 
     public ICommand ResetLightsCommand { get; }
 
-    // ---------- Cube ----------
+    // ---------- Constructor ----------
 
-    private Model3D _cube = CubeBuilder.Create(2, CubeMaterials.Colored());
-    public Model3D Cube
-    {
-        get => _cube;
-        private set => SetProperty(ref _cube, value);
-    }
-
-    private bool _useTextures;
-    public bool UseTextures
-    {
-        get => _useTextures;
-        set
-        {
-            if (SetProperty(ref _useTextures, value))
-                Cube = CubeBuilder.Create(2, value ? CubeMaterials.Textured() : CubeMaterials.Colored());
-        }
-    }
-
-    // ---------- Constructor & methods ----------
-
-    public MainViewModel(WorldLoader worldLoader)
+    public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, WorldTheme theme)
     {
         _worldLoader = worldLoader;
+        _renderer = renderer;
+        _theme = theme;
 
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
@@ -90,7 +114,16 @@ public class MainViewModel : ViewModelBase
             AmbientIntensity = DefaultAmbient;
             DirectionalIntensity = DefaultDirectional;
         });
+
+        MoveUpCommand = new RelayCommand(() => Move(Direction.Up), () => _session is not null);
+        MoveDownCommand = new RelayCommand(() => Move(Direction.Down), () => _session is not null);
+        MoveLeftCommand = new RelayCommand(() => Move(Direction.Left), () => _session is not null);
+        MoveRightCommand = new RelayCommand(() => Move(Direction.Right), () => _session is not null);
+        RestartCommand = new RelayCommand(Restart, () => _session is not null);
+        NextWorldCommand = new RelayCommand(GoToNextWorld, () => _session is { CanGoToNextWorld: true });
     }
+
+    // ---------- Loading ----------
 
     public async Task LoadWorldsAsync()
     {
@@ -107,6 +140,59 @@ public class MainViewModel : ViewModelBase
             WorldSource.Local => "De online databank is niet bereikbaar. Je speelt met de lokale werelden.",
             _ => "Er konden geen werelden geladen worden."
         };
+
+        if (result.Worlds.Count > 0)
+        {
+            _session = new GameSession(result.Worlds);
+            RefreshWorld();
+            CommandManager.InvalidateRequerySuggested(); // buttons re-check CanExecute now that a game exists
+        }
+    }
+
+    // ---------- Game actions ----------
+
+    private void Move(Direction direction)
+    {
+        if (_session is null) return;
+
+        if (_session.Move(direction) != MoveResult.Blocked)
+            RefreshPieces();
+    }
+
+    private void Restart()
+    {
+        if (_session is null) return;
+
+        _session.Restart();
+        RefreshPieces();
+    }
+
+    private void GoToNextWorld()
+    {
+        if (_session is not { CanGoToNextWorld: true }) return;
+
+        _session.GoToNextWorld();
+        RefreshWorld();
+    }
+
+    // New world: rebuild everything and update the level info
+    private void RefreshWorld()
+    {
+        if (_session is null) return;
+
+        StaticScene = _renderer.BuildStatic(_session.CurrentWorld, _theme);
+        RefreshPieces();
+        OnPropertyChanged(nameof(LevelText));
+        OnPropertyChanged(nameof(CurrentLevelIndex));
+    }
+
+    // Same world, pieces moved: only rebuild boxes and player
+    private void RefreshPieces()
+    {
+        if (_session is null) return;
+
+        DynamicScene = _renderer.BuildDynamic(_session.CurrentWorld, _theme);
+        OnPropertyChanged(nameof(GameMessage));
     }
 
     private static Color Gray(double value)
