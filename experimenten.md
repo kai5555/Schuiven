@@ -25,7 +25,7 @@ Ik heb de toepassing opgesplitst in vier projecten, zodat de spellogica volledig
 
 Alle afhankelijkheden lopen in één richting, naar `Schuiven.Game` toe. Die library kent geen WPF en geen MongoDB, en de compiler dwingt dat af: wie per ongeluk een WPF-type in het model gebruikt, krijgt het niet gebouwd. De libraries hebben een naam die zegt wat erin zit, en niet een naam naar de opdracht, omdat opdracht 2 verder bouwt op opdracht 1.
 
-De WPF-toepassing volgt het MVVM-patroon. `MainWindow.xaml` bevat enkel de layout en bindings. `MainViewModel` houdt de toestand bij (de huidige wereld, de 3D-scène, de belichting, het thema) en meldt wijzigingen via `INotifyPropertyChanged`. Knoppen zijn gekoppeld aan `ICommand`-objecten (`RelayCommand`). De klassen ViewModelBase en RelayCommand heb ik zelf geschreven in plaats van een pakket zoals CommunityToolkit.Mvvm te gebruiken: ze zijn kort, en zo heeft de toepassing geen extra afhankelijkheid.
+De WPF-toepassing volgt het MVVM-patroon. `MainWindow.xaml` bevat enkel de layout en bindings. `MainViewModel` houdt de toestand bij (de huidige wereld, de 3D-scène, de belichting, het thema) en meldt wijzigingen via `INotifyPropertyChanged`. Knoppen zijn gekoppeld aan `ICommand`-objecten (`RelayCommand`). De klassen `ViewModelBase` en `RelayCommand` heb ik zelf geschreven in plaats van een pakket zoals CommunityToolkit.Mvvm te gebruiken: ze zijn kort, en zo heeft de toepassing geen extra afhankelijkheid.
 
 De interface `IWorldRepository` staat in `Schuiven.Game`: het spel bepaalt *wat* het nodig heeft (een lijst werelden), en `Schuiven.Data` bepaalt *hoe* die opgehaald worden. Alle objecten worden op één plaats samengesteld, in `App.xaml.cs` (de *composition root*), en via de constructor doorgegeven (dependency injection).
 
@@ -33,7 +33,7 @@ De interface `IWorldRepository` staat in `Schuiven.Game`: het spel bepaalt *wat*
 
 - **Toetsenbord en MVVM.** Een `KeyBinding` in XAML werkt enkel als het element met de focus de toets niet zelf gebruikt. De sliders en de Helix-viewport gebruiken de pijltjestoetsen zelf, waardoor een pijltje een slider zou verschuiven in plaats van de speler. Daarom vang ik de toetsen op met `PreviewKeyDown` op het venster, dat de toets ziet vóór elk ander element. De code-behind vertaalt enkel een toets naar een command en bevat geen spellogica. Een volledig code-behind-vrije oplossing (met behaviors) kan ook, maar is veel omslachtiger voor hetzelfde resultaat.
 - **3D-resources in XAML.** De kubus-mesh en de materialen staan één keer als resources in XAML, en de code plaatst per vakje een kopie. Dat is lichter voor de CPU dan per vakje nieuwe geometrie te bouwen (zie hoofdstuk 2).
-- **Extra's.** Naast de verplichte functionaliteit heb ik een levelkeuze, een instelbare zonrichting, een lamp boven de speler (puntlicht of spotlicht), een springende bol als speler met schuivende dozen, en een derde-persoonscamera toegevoegd.
+- **Extra's.** Naast de verplichte functionaliteit heb ik een levelkeuze, een instelbare zonrichting, een lamp boven de speler (puntlicht of spotlicht), een springende bol als speler met schuivende dozen, een derde-persoonscamera en een knop om opnieuw met de databank te verbinden toegevoegd.
 
 ---
 
