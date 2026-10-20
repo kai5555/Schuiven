@@ -20,17 +20,23 @@ public partial class App : Application
         var online = new MongoWorldRepository(connectionString);
         var local = new FileWorldRepository(Path.Combine(AppContext.BaseDirectory, "Levels", "worlds.json"));
 
-        // The 3D resources are defined once in Rendering/WorldResources.xaml
+        // The 3D resources are defined once in XAML; a theme is a set of materials picked by key prefix
         var renderer = new WorldRenderer((MeshGeometry3D)FindResource("CubeMesh"));
-        var colourTheme = new WorldTheme(
-            Name: "Kleuren",
-            Wall: (Material)FindResource("WallMaterial"),
-            Box: (Material)FindResource("BoxMaterial"),
-            Player: (Material)FindResource("PlayerMaterial"),
-            Floor: (Material)FindResource("FloorMaterial"),
-            Goal: (Material)FindResource("GoalMaterial"));
 
-        var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, colourTheme);
+        WorldTheme Theme(string name, string keyPrefix) => new(
+            Name: name,
+            Wall: (Material)FindResource(keyPrefix + "WallMaterial"),
+            Box: (Material)FindResource(keyPrefix + "BoxMaterial"),
+            Player: (Material)FindResource(keyPrefix + "PlayerMaterial"),
+            Floor: (Material)FindResource(keyPrefix + "FloorMaterial"),
+            Goal: (Material)FindResource(keyPrefix + "GoalMaterial"));
+
+        var themes = new[]
+        {
+            Theme("Kleuren", ""),
+        };
+
+        var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, themes);
         new MainWindow { DataContext = viewModel }.Show();
 
         await viewModel.LoadWorldsAsync();

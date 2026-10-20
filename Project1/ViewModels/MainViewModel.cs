@@ -26,7 +26,18 @@ public class MainViewModel : ViewModelBase
     // ---------- Game ----------
 
     private readonly WorldRenderer _renderer;
-    private readonly WorldTheme _theme;
+    public IReadOnlyList<WorldTheme> Themes { get; }
+    private WorldTheme _selectedTheme;
+    public WorldTheme SelectedTheme
+    {
+        get => _selectedTheme;
+        set
+        {
+            if (value is null) return; 
+            if (SetProperty(ref _selectedTheme, value))
+                RefreshWorld(); 
+        }
+    }
     private GameSession? _session;
 
     private Model3D _staticScene = new Model3DGroup();
@@ -100,11 +111,15 @@ public class MainViewModel : ViewModelBase
 
     // ---------- Constructor ----------
 
-    public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, WorldTheme theme)
+    public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, IReadOnlyList<WorldTheme> themes)
     {
+        if (themes.Count == 0)
+            throw new ArgumentException("At least one theme is needed.", nameof(themes));
+
         _worldLoader = worldLoader;
         _renderer = renderer;
-        _theme = theme;
+        Themes = themes;
+        _selectedTheme = themes[0];
 
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
@@ -180,7 +195,7 @@ public class MainViewModel : ViewModelBase
     {
         if (_session is null) return;
 
-        StaticScene = _renderer.BuildStatic(_session.CurrentWorld, _theme);
+        StaticScene = _renderer.BuildStatic(_session.CurrentWorld, _selectedTheme);
         RefreshPieces();
         OnPropertyChanged(nameof(LevelText));
         OnPropertyChanged(nameof(CurrentLevelIndex));
@@ -191,7 +206,7 @@ public class MainViewModel : ViewModelBase
     {
         if (_session is null) return;
 
-        DynamicScene = _renderer.BuildDynamic(_session.CurrentWorld, _theme);
+        DynamicScene = _renderer.BuildDynamic(_session.CurrentWorld, _selectedTheme);
         OnPropertyChanged(nameof(GameMessage));
     }
 

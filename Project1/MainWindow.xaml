@@ -54,7 +54,10 @@
                 <TextBlock Text="Rechtermuisknop slepen: camera draaien"/>
                 <TextBlock Text="Scrollwiel: zoomen"/>
                 <TextBlock Text="Middelste muisknop slepen: camera verplaatsen"/>
-
+                <!-- Theme -->
+                <TextBlock Text="Thema" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Name"
+                                           SelectedItem="{Binding SelectedTheme}"/>
                 <!-- Lighting -->
                 <TextBlock Text="Omgevingslicht (overal even sterk)"/>
                 <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
