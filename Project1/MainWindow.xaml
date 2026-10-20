@@ -56,10 +56,9 @@
                 <TextBlock Text="Middelste muisknop slepen: camera verplaatsen"/>
 
                 <!-- Lighting -->
-                <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
-                <TextBlock Text="Ambient"/>
+                <TextBlock Text="Omgevingslicht (overal even sterk)"/>
                 <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
-                <TextBlock Text="Directional"/>
+                <TextBlock Text="Zonlicht (uit één richting)"/>
                 <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
                 <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}"
                         Focusable="False" Margin="0,8,0,0"/>
