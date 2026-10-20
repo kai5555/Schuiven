@@ -118,6 +118,47 @@ public class MainViewModel : ViewModelBase
         }
     }
 
+    // The sun as two angles: around the level (0 = from the camera side, 90 = from the right)
+    // and height above the horizon. The defaults match the original direction (-1, -2, -3).
+    private const double DefaultSunAngle = 18;
+    private const double DefaultSunHeight = 32;
+
+    private double _sunAngle = DefaultSunAngle;
+    public double SunAngle
+    {
+        get => _sunAngle;
+        set
+        {
+            if (SetProperty(ref _sunAngle, value))
+                UpdateSunDirection();
+        }
+    }
+
+    private double _sunHeight = DefaultSunHeight;
+    public double SunHeight
+    {
+        get => _sunHeight;
+        set
+        {
+            if (SetProperty(ref _sunHeight, value))
+                UpdateSunDirection();
+        }
+    }
+
+    private void UpdateSunDirection()
+    {
+        double angle = _sunAngle * Math.PI / 180;
+        double height = _sunHeight * Math.PI / 180;
+
+        // Points from the level towards the sun; the light travels the opposite way
+        var towardsSun = new Vector3D(
+            Math.Cos(height) * Math.Sin(angle),
+            Math.Sin(height),
+            Math.Cos(height) * Math.Cos(angle));
+
+        _directionalLight.Direction = -towardsSun;
+    }
+
     public ICommand ResetLightsCommand { get; }
 
     // ---------- Constructor ----------
@@ -134,11 +175,14 @@ public class MainViewModel : ViewModelBase
 
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
+        UpdateSunDirection();
 
         ResetLightsCommand = new RelayCommand(() =>
         {
             AmbientIntensity = DefaultAmbient;
             DirectionalIntensity = DefaultDirectional;
+            SunAngle = DefaultSunAngle;
+            SunHeight = DefaultSunHeight;
         });
 
         MoveUpCommand = new RelayCommand(() => Move(Direction.Up), () => _session is not null);

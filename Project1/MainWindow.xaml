@@ -64,6 +64,10 @@
                 <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
                 <TextBlock Text="Zonlicht (uit één richting)"/>
                 <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
+                <TextBlock Text="Zon: richting rond het level (0° = vanaf de camera)"/>
+                <Slider Minimum="0" Maximum="360" Value="{Binding SunAngle}"/>
+                <TextBlock Text="Zon: hoogte boven de horizon (90° = recht boven)"/>
+                <Slider Minimum="5" Maximum="90" Value="{Binding SunHeight}"/>
                 <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}"
                         Focusable="False" Margin="0,8,0,0"/>
             </StackPanel>
