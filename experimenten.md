@@ -355,7 +355,7 @@ Bij elke geweigerde zet controleer ik ook dat er **niets veranderd** is: een zet
 | `GameSessionTests` | 11 | Volgorde van de werelden, volgende wereld enkel na winnen, uitgespeeld, herstarten, een wereld kiezen |
 
 **Resultaat:** alle 42 testen slagen. Dat zijn 32 testmethodes: een `[Theory]` met meerdere `[InlineData]`-regels telt als één methode, maar wordt per regel uitgevoerd.
-> [AANVULLEN: screenshot van Test Explorer, bijvoorbeeld `docs/experimenten/unit-testen.png`.]
+![Alle 42 unit-testen geslaagd](docs/experimenten/unit-testen.png)
 
 ### 5.3 De tests als vangnet bij een refactoring
 
