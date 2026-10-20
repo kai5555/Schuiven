@@ -34,6 +34,7 @@ public partial class App : Application
         var themes = new[]
         {
             Theme("Kleuren", ""),
+            Theme("Verhuisdag", "MovingDay."),
         };
 
         var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, themes);

@@ -17,6 +17,10 @@
     <None Remove="Assets\top.png" />
   </ItemGroup>
 
+    <ItemGroup>
+		<Resource Include="Assets\MovingDay\*.jpg" />
+	</ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="HelixToolkit.Wpf" Version="3.1.2" />
@@ -40,6 +44,10 @@
     <None Update="Levels\worlds.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Assets\MovingDay\" />
   </ItemGroup>
 
 </Project>
