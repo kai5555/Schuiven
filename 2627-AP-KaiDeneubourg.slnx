@@ -1,33 +1,4 @@
 <Solution>
-  <Folder Name="/docs/" />
-  <Folder Name="/docs/experimenten/">
-    <File Path="../../../screenshotsapplied/camera-fov-20.png" />
-    <File Path="../../../screenshotsapplied/camera-fov-45.png" />
-    <File Path="../../../screenshotsapplied/camera-fov-90.png" />
-    <File Path="../../../screenshotsapplied/camera-orthografisch.png" />
-    <File Path="../../../screenshotsapplied/lamp-vloer-een-plaat.png" />
-    <File Path="../../../screenshotsapplied/lamp-vloer-tegels.png" />
-    <File Path="../../../screenshotsapplied/licht-alleen-omgeving.png" />
-    <File Path="../../../screenshotsapplied/licht-alleen-zon.png" />
-    <File Path="../../../screenshotsapplied/licht-alles.png" />
-    <File Path="../../../screenshotsapplied/licht-donker.png" />
-    <File Path="../../../screenshotsapplied/licht-geen-schaduwen.png" />
-    <File Path="../../../screenshotsapplied/licht-puntlicht.png" />
-    <File Path="../../../screenshotsapplied/licht-spot-20.png" />
-    <File Path="../../../screenshotsapplied/licht-spot-70.png" />
-    <File Path="../../../screenshotsapplied/licht-standaard.png" />
-    <File Path="../../../screenshotsapplied/licht-zon-achter.png" />
-    <File Path="../../../screenshotsapplied/licht-zon-boven.png" />
-    <File Path="../../../screenshotsapplied/licht-zon-laag.png" />
-    <File Path="../../../screenshotsapplied/materiaal-emissive.png" />
-    <File Path="../../../screenshotsapplied/materiaal-specular-100.png" />
-    <File Path="../../../screenshotsapplied/materiaal-specular-20.png" />
-    <File Path="../../../screenshotsapplied/materiaal-specular-5.png" />
-    <File Path="../../../screenshotsapplied/thema-kleuren.png" />
-    <File Path="../../../screenshotsapplied/thema-verhuisdag.png" />
-    <File Path="../../../screenshotsapplied/vloer-getegeld.png" />
-    <File Path="../../../screenshotsapplied/vloer-uitgerekt.png" />
-  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="experimenten.md" />
     <File Path="opvolging.md" />
