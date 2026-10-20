@@ -189,10 +189,10 @@ public class MainViewModel : ViewModelBase
 
     public IReadOnlyList<LampOption> LampOptions { get; } = new[]
     {
-    new LampOption("Uit", LampKind.Off),
-    new LampOption("Puntlicht (straalt in alle richtingen)", LampKind.Point),
-    new LampOption("Spotlicht (lichtkegel naar beneden)", LampKind.Spot),
-};
+        new LampOption("Uit", LampKind.Off),
+        new LampOption("Puntlicht (straalt in alle richtingen)", LampKind.Point),
+        new LampOption("Spotlicht (lichtkegel naar beneden)", LampKind.Spot),
+    };
 
     private LampOption _selectedLamp;
     public LampOption SelectedLamp
@@ -272,9 +272,9 @@ public class MainViewModel : ViewModelBase
 
     public IReadOnlyList<CameraOption> CameraOptions { get; } = new[]
     {
-    new CameraOption("Overzicht (vrij draaien, zoomen en verplaatsen)", CameraKind.Overview),
-    new CameraOption("Derde persoon (volgt de speler, vast)", CameraKind.ThirdPerson),
-};
+        new CameraOption("Overzicht (vrij draaien, zoomen en verplaatsen)", CameraKind.Overview),
+        new CameraOption("Derde persoon (volgt de speler, vast)", CameraKind.ThirdPerson),
+    };
 
     private CameraOption _selectedCamera;
     public CameraOption SelectedCamera
