@@ -23,6 +23,14 @@ public class MainViewModel : ViewModelBase
         private set => SetProperty(ref _statusMessage, value);
     }
 
+    private WorldSource _worldSource = WorldSource.None;
+    private bool _isLoading;
+
+    // Shown while playing without the online database, and not while a load is busy
+    public bool IsOffline => _worldSource != WorldSource.Online && !_isLoading;
+
+    public ICommand ReconnectCommand { get; }
+
     // ---------- Game ----------
 
     private readonly WorldRenderer _renderer;
@@ -366,14 +374,51 @@ public class MainViewModel : ViewModelBase
         MoveRightCommand = new RelayCommand(() => Move(Direction.Right), () => _session is not null);
         RestartCommand = new RelayCommand(Restart, () => _session is not null);
         NextWorldCommand = new RelayCommand(GoToNextWorld, () => _session is { CanGoToNextWorld: true });
+        ReconnectCommand = new RelayCommand(async () => await ReconnectAsync(), () => IsOffline);
     }
 
     // ---------- Loading ----------
 
     public async Task LoadWorldsAsync()
     {
+        _isLoading = true;
         StatusMessage = "Werelden laden...";
+
         var result = await _worldLoader.LoadAsync();
+
+        _isLoading = false;
+        ApplyWorlds(result);
+    }
+
+    // Tries the online database again. Only when it answers are its worlds loaded
+    // (starting from the first one); otherwise the current game simply goes on.
+    private async Task ReconnectAsync()
+    {
+        _isLoading = true;
+        OnPropertyChanged(nameof(IsOffline)); // hide the button while trying
+        StatusMessage = "Opnieuw verbinden met de databank...";
+
+        var result = await _worldLoader.LoadAsync();
+
+        _isLoading = false;
+
+        if (result.Source == WorldSource.Online || _session is null)
+        {
+            ApplyWorlds(result);
+            if (result.Source == WorldSource.Online)
+                StatusMessage = $"Verbonden: {result.Worlds.Count} werelden geladen uit de databank. Je begint bij de eerste wereld.";
+        }
+        else
+        {
+            StatusMessage = "De online databank is nog steeds niet bereikbaar. Je speelt verder met de lokale werelden.";
+            OnPropertyChanged(nameof(IsOffline));
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private void ApplyWorlds(WorldLoadResult result)
+    {
+        _worldSource = result.Source;
 
         Worlds.Clear();
         foreach (var world in result.Worlds)
@@ -390,8 +435,10 @@ public class MainViewModel : ViewModelBase
         {
             _session = new GameSession(result.Worlds);
             RefreshWorld();
-            CommandManager.InvalidateRequerySuggested(); // buttons re-check CanExecute now that a game exists
         }
+
+        OnPropertyChanged(nameof(IsOffline));
+        CommandManager.InvalidateRequerySuggested(); // buttons re-check CanExecute
     }
 
     // ---------- Game actions ----------
