@@ -30,20 +30,16 @@
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
-    <!-- The floor is one slab over the whole 16 x 9 grid: tile the image once per cell
-         instead of stretching one image over the whole level -->
+    <!-- The floor and goal are one tile per cell, so each tile shows the whole image once -->
     <DiffuseMaterial x:Key="MovingDay.FloorMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/floor.jpg"
-                        TileMode="Tile" Viewport="0,0,0.0625,0.1111"/>
+            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/floor.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
-    <!-- The goal strip is 1 column by 9 rows: tile once per row -->
     <DiffuseMaterial x:Key="MovingDay.GoalMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/goal.jpg"
-                        TileMode="Tile" Viewport="0,0,1,0.1111"/>
+            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/goal.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 </ResourceDictionary>

@@ -15,25 +15,27 @@ public sealed class WorldRenderer
 
     public WorldRenderer(MeshGeometry3D cubeMesh) => _cubeMesh = cubeMesh;
 
-    // Floor, goal column and walls never move: built once per world (and on a theme change)
+    // Floor, goal and walls never move: built once per world (and on a theme change)
     public Model3DGroup BuildStatic(World world, WorldTheme theme)
     {
         var group = new Model3DGroup();
-        double centreX = (world.Columns - 1) / 2.0;
-        double centreZ = (world.Rows - 1) / 2.0;
-
-        // One flat slab under the whole grid, its top at Y = 0
-        group.Children.Add(Cube(theme.Floor, centreX, -FloorThickness / 2, centreZ,
-                                world.Columns, FloorThickness, world.Rows));
-
-        // The goal: a thin strip on top of the floor in the rightmost column
-        group.Children.Add(Cube(theme.Goal, world.Columns - 1, 0.005, centreZ,
-                                1, 0.01, world.Rows));
 
         for (int row = 0; row < world.Rows; row++)
+        {
             for (int column = 0; column < world.Columns; column++)
+            {
+                // One floor tile per cell, its top at Y = 0. WPF computes lighting only at the
+                // vertices of a mesh and blends in between, so a floor that is one big slab
+                // (4 top corners) barely shows a point or spot light. Tiles put a vertex on
+                // every cell corner. The rightmost column uses the goal material.
+                var floorMaterial = column == world.Columns - 1 ? theme.Goal : theme.Floor;
+                group.Children.Add(Cube(floorMaterial, column, -FloorThickness / 2, row,
+                                        1, FloorThickness, 1));
+
                 if (world.IsWall(new Position(row, column)))
                     group.Children.Add(Cube(theme.Wall, column, 0.5, row));
+            }
+        }
 
         return Frozen(group);
     }
