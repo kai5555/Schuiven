@@ -251,6 +251,72 @@ public class MainViewModel : ViewModelBase
 
     public ICommand ResetLightsCommand { get; }
 
+    // ---------- Camera ----------
+
+    // The overview: the whole 16 x 9 grid from the front and above
+    private static readonly Point3D OverviewPosition = new(7.5, 16, 22);
+    private static readonly Vector3D OverviewLookDirection = new(0, -16, -18);
+
+    // Third person: behind and above the player, looking a little ahead of it.
+    // The direction stays the same as the overview, so "up" always moves away from the camera.
+    private static readonly Vector3D ThirdPersonOffset = new(0, 3.5, 4.5);
+    private static readonly Vector3D ThirdPersonLookDirection = new(0, -3.5, -6);
+
+    public IReadOnlyList<CameraOption> CameraOptions { get; } = new[]
+    {
+    new CameraOption("Overzicht (vrij draaien, zoomen en verplaatsen)", CameraKind.Overview),
+    new CameraOption("Derde persoon (volgt de speler, vast)", CameraKind.ThirdPerson),
+};
+
+    private CameraOption _selectedCamera;
+    public CameraOption SelectedCamera
+    {
+        get => _selectedCamera;
+        set
+        {
+            if (value is null) return; // a ComboBox can briefly pass null
+            if (SetProperty(ref _selectedCamera, value))
+            {
+                OnPropertyChanged(nameof(IsFreeCamera));
+                UpdateCamera();
+            }
+        }
+    }
+
+    // Bound to the Helix mouse controls: only the overview can be rotated, zoomed and panned
+    public bool IsFreeCamera => _selectedCamera.Kind == CameraKind.Overview;
+
+    // Where the camera should be; the view applies it. LookDirection is always set first,
+    // so the view can react to CameraPosition and read both.
+    private Vector3D _cameraLookDirection = OverviewLookDirection;
+    public Vector3D CameraLookDirection
+    {
+        get => _cameraLookDirection;
+        private set => SetProperty(ref _cameraLookDirection, value);
+    }
+
+    private Point3D _cameraPosition = OverviewPosition;
+    public Point3D CameraPosition
+    {
+        get => _cameraPosition;
+        private set => SetProperty(ref _cameraPosition, value);
+    }
+
+    private void UpdateCamera()
+    {
+        if (IsFreeCamera)
+        {
+            CameraLookDirection = OverviewLookDirection;
+            CameraPosition = OverviewPosition;
+        }
+        else if (_session is not null)
+        {
+            var player = WorldRenderer.CellCentre(_session.CurrentWorld.Player, 0);
+            CameraLookDirection = ThirdPersonLookDirection;
+            CameraPosition = player + ThirdPersonOffset;
+        }
+    }
+
     // ---------- Constructor ----------
 
     public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, AnimatedPieces pieces,
@@ -269,6 +335,8 @@ public class MainViewModel : ViewModelBase
         Lights.Children.Add(_directionalLight);
         UpdateSunDirection();
         _selectedLamp = LampOptions[0];
+
+        _selectedCamera = CameraOptions[0];
 
         ResetLightsCommand = new RelayCommand(() =>
         {
@@ -360,6 +428,8 @@ public class MainViewModel : ViewModelBase
     private void AfterPiecesMoved()
     {
         MoveLampToPlayer(); // the lamp follows the player
+        if (!IsFreeCamera)
+            UpdateCamera(); // the third-person camera follows the player
         OnPropertyChanged(nameof(GameMessage));
     }
 

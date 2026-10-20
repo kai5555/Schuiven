@@ -13,8 +13,11 @@
             <ColumnDefinition Width="280"/>
         </Grid.ColumnDefinitions>
 
-        <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
-                               ShowViewCube="False" ShowCoordinateSystem="False">
+        <helix:HelixViewport3D x:Name="viewport" Grid.Column="0" Background="#1E1E2E"
+                       ShowViewCube="False" ShowCoordinateSystem="False"
+                       IsRotationEnabled="{Binding IsFreeCamera}"
+                       IsPanEnabled="{Binding IsFreeCamera}"
+                       IsZoomEnabled="{Binding IsFreeCamera}">
             <helix:HelixViewport3D.Camera>
                 <!-- Looks at the middle of a 16 x 9 grid from the front and above -->
                 <PerspectiveCamera Position="7.5,16,22" LookDirection="0,-16,-18"
@@ -52,9 +55,13 @@
                 <TextBlock Text="Pijltjestoetsen: speler bewegen"/>
                 <TextBlock Text="R: wereld herstarten"/>
                 <TextBlock Text="Enter: volgende wereld (na winnen)"/>
-                <TextBlock Text="Rechtermuisknop slepen: camera draaien"/>
-                <TextBlock Text="Scrollwiel: zoomen"/>
-                <TextBlock Text="Middelste muisknop slepen: camera verplaatsen"/>
+                <TextBlock Text="Rechtermuisknop slepen: camera draaien (enkel in overzicht)"/>
+                <TextBlock Text="Scrollwiel: zoomen (enkel in overzicht)"/>
+                <TextBlock Text="Middelste muisknop slepen: camera verplaatsen (enkel in overzicht)"/>
+                <!-- Camera -->
+                <TextBlock Text="Camera" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ComboBox ItemsSource="{Binding CameraOptions}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedCamera}"/>
                 <!-- Theme -->
                 <TextBlock Text="Thema" FontWeight="Bold" Margin="0,16,0,4"/>
                 <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Name"
