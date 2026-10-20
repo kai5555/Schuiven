@@ -257,10 +257,10 @@ public class MainViewModel : ViewModelBase
     private static readonly Point3D OverviewPosition = new(7.5, 16, 22);
     private static readonly Vector3D OverviewLookDirection = new(0, -16, -18);
 
-    // Third person: behind and above the player, looking a little ahead of it.
-    // The direction stays the same as the overview, so "up" always moves away from the camera.
-    private static readonly Vector3D ThirdPersonOffset = new(0, 3.5, 4.5);
-    private static readonly Vector3D ThirdPersonLookDirection = new(0, -3.5, -6);
+    // Third person: behind the player on the left, looking right towards the goal column,
+    // a little ahead of the player
+    private static readonly Vector3D ThirdPersonOffset = new(-4.5, 3.5, 0);
+    private static readonly Vector3D ThirdPersonLookDirection = new(6, -3.5, 0);
 
     public IReadOnlyList<CameraOption> CameraOptions { get; } = new[]
     {
@@ -316,6 +316,17 @@ public class MainViewModel : ViewModelBase
             CameraPosition = player + ThirdPersonOffset;
         }
     }
+
+    // In third person the camera looks right (towards the goal), so the arrows follow that view:
+    // up = forward (one column right), down = back, left and right = sideways (one row up or down)
+    private Direction FromCameraView(Direction pressed) => IsFreeCamera ? pressed : pressed switch
+    {
+        Direction.Up => Direction.Right,
+        Direction.Down => Direction.Left,
+        Direction.Left => Direction.Up,
+        Direction.Right => Direction.Down,
+        _ => pressed
+    };
 
     // ---------- Constructor ----------
 
@@ -389,7 +400,7 @@ public class MainViewModel : ViewModelBase
     {
         if (_session is null) return;
 
-        if (_session.Move(direction) != MoveResult.Blocked)
+        if (_session.Move(FromCameraView(direction)) != MoveResult.Blocked)
         {
             _pieces.MoveTo(_session.CurrentWorld); // slide and hop
             AfterPiecesMoved();

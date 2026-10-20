@@ -53,6 +53,7 @@
                 <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,16,0,4"/>
                 <TextBlock Text="Klik op een wereld in de lijst om ze te spelen"/>
                 <TextBlock Text="Pijltjestoetsen: speler bewegen"/>
+                <TextBlock Text="In derde persoon: omhoog = vooruit naar het doel" TextWrapping="Wrap"/>
                 <TextBlock Text="R: wereld herstarten"/>
                 <TextBlock Text="Enter: volgende wereld (na winnen)"/>
                 <TextBlock Text="Rechtermuisknop slepen: camera draaien (enkel in overzicht)"/>
