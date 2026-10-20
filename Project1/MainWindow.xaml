@@ -47,8 +47,8 @@
                            FontSize="11" Foreground="Gray" Margin="0,4,0,0"/>
 
                 <!-- Controls -->
-                <TextBlock Text="Klik op een wereld in de lijst om ze te spelen"/>
                 <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Klik op een wereld in de lijst om ze te spelen"/>
                 <TextBlock Text="Pijltjestoetsen: speler bewegen"/>
                 <TextBlock Text="R: wereld herstarten"/>
                 <TextBlock Text="Enter: volgende wereld (na winnen)"/>
@@ -60,6 +60,7 @@
                 <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Name"
                                            SelectedItem="{Binding SelectedTheme}"/>
                 <!-- Lighting -->
+                <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
                 <TextBlock Text="Omgevingslicht (overal even sterk)"/>
                 <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
                 <TextBlock Text="Zonlicht (uit één richting)"/>
