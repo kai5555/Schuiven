@@ -54,7 +54,18 @@ public class MainViewModel : ViewModelBase
         private set => SetProperty(ref _dynamicScene, value);
     }
 
-    public int CurrentLevelIndex => _session?.LevelIndex ?? -1;
+    // Bound two-way to the world list: reading shows progress, setting chooses a world
+    public int CurrentLevelIndex
+    {
+        get => _session?.LevelIndex ?? -1;
+        set
+        {
+            if (_session is null || value < 0 || value == _session.LevelIndex) return;
+
+            _session.GoToWorld(value);
+            RefreshWorld();
+        }
+    }
 
     public string LevelText => _session is null
         ? ""

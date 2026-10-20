@@ -39,14 +39,15 @@
                             Focusable="False" Padding="8,2" Margin="8,0,0,0"/>
                 </StackPanel>
 
-                <TextBlock Text="Werelden" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Werelden (klik om er een te kiezen)" FontWeight="Bold" Margin="0,16,0,4"/>
                 <ListBox ItemsSource="{Binding Worlds}" DisplayMemberPath="Name"
-                         SelectedIndex="{Binding CurrentLevelIndex, Mode=OneWay}"
-                         IsHitTestVisible="False" Focusable="False" Height="170"/>
+                         SelectedIndex="{Binding CurrentLevelIndex}"
+                         Focusable="False" Height="170"/>
                 <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
                            FontSize="11" Foreground="Gray" Margin="0,4,0,0"/>
 
                 <!-- Controls -->
+                <TextBlock Text="Klik op een wereld in de lijst om ze te spelen"/>
                 <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,16,0,4"/>
                 <TextBlock Text="Pijltjestoetsen: speler bewegen"/>
                 <TextBlock Text="R: wereld herstarten"/>
