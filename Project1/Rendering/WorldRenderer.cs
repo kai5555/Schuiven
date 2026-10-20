@@ -74,4 +74,7 @@ public sealed class WorldRenderer
             group.Freeze();
         return group;
     }
+
+    // The 3D point above the centre of a cell (column -> X, row -> Z), at the given height
+    public static Point3D CellCentre(Position cell, double height) => new(cell.Column, height, cell.Row);
 }

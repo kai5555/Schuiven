@@ -69,6 +69,13 @@
                 <Slider Minimum="0" Maximum="360" Value="{Binding SunAngle}"/>
                 <TextBlock Text="Zon: hoogte boven de horizon (90° = recht boven)"/>
                 <Slider Minimum="5" Maximum="90" Value="{Binding SunHeight}"/>
+                <TextBlock Text="Lamp boven de speler" FontWeight="Bold" Margin="0,12,0,4"/>
+                <ComboBox ItemsSource="{Binding LampOptions}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedLamp}"/>
+                <TextBlock Text="Lamp: sterkte" Margin="0,4,0,0"/>
+                <Slider Minimum="0" Maximum="255" Value="{Binding LampIntensity}"/>
+                <TextBlock Text="Spotlicht: breedte van de lichtkegel"/>
+                <Slider Minimum="10" Maximum="90" Value="{Binding SpotAngle}"/>
                 <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}"
                         Focusable="False" Margin="0,8,0,0"/>
             </StackPanel>

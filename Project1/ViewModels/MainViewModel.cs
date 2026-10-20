@@ -159,6 +159,98 @@ public class MainViewModel : ViewModelBase
         _directionalLight.Direction = -towardsSun;
     }
 
+    // ---------- Lamp above the player (point or spot light) ----------
+
+    private const double DefaultLampIntensity = 255;
+    private const double DefaultSpotAngle = 40;
+    private const double PointLampHeight = 1.5;
+    private const double SpotLampHeight = 3;
+
+    // Light gets weaker with distance: intensity / (1 + 0.1 * distance²)
+    private readonly PointLight _pointLight = new(Colors.White, new Point3D())
+    {
+        Range = 8,
+        QuadraticAttenuation = 0.1
+    };
+
+    // A cone pointing straight down; outside the outer cone there is no light
+    private readonly SpotLight _spotLight = new(Colors.White, new Point3D(), new Vector3D(0, -1, 0),
+                                                DefaultSpotAngle, DefaultSpotAngle / 2)
+    {
+        Range = 10,
+        QuadraticAttenuation = 0.05
+    };
+
+    public IReadOnlyList<LampOption> LampOptions { get; } = new[]
+    {
+    new LampOption("Uit", LampKind.Off),
+    new LampOption("Puntlicht (straalt in alle richtingen)", LampKind.Point),
+    new LampOption("Spotlicht (lichtkegel naar beneden)", LampKind.Spot),
+};
+
+    private LampOption _selectedLamp;
+    public LampOption SelectedLamp
+    {
+        get => _selectedLamp;
+        set
+        {
+            if (value is null) return; // a ComboBox can briefly pass null
+            if (SetProperty(ref _selectedLamp, value))
+                UpdateLamp();
+        }
+    }
+
+    private double _lampIntensity = DefaultLampIntensity;
+    public double LampIntensity
+    {
+        get => _lampIntensity;
+        set
+        {
+            if (SetProperty(ref _lampIntensity, value))
+            {
+                _pointLight.Color = Gray(value);
+                _spotLight.Color = Gray(value);
+            }
+        }
+    }
+
+    private double _spotAngle = DefaultSpotAngle;
+    public double SpotAngle
+    {
+        get => _spotAngle;
+        set
+        {
+            if (SetProperty(ref _spotAngle, value))
+            {
+                _spotLight.OuterConeAngle = value;
+                _spotLight.InnerConeAngle = value / 2; // full light inside, fading out towards the edge
+            }
+        }
+    }
+
+    // Puts the chosen lamp in the scene (or none) and places it above the player
+    private void UpdateLamp()
+    {
+        Lights.Children.Remove(_pointLight);
+        Lights.Children.Remove(_spotLight);
+
+        if (_selectedLamp.Kind == LampKind.Point)
+            Lights.Children.Add(_pointLight);
+        else if (_selectedLamp.Kind == LampKind.Spot)
+            Lights.Children.Add(_spotLight);
+
+        MoveLampToPlayer();
+    }
+
+    private void MoveLampToPlayer()
+    {
+        if (_session is null) return;
+
+        var player = _session.CurrentWorld.Player;
+        _pointLight.Position = WorldRenderer.CellCentre(player, PointLampHeight);
+        _spotLight.Position = WorldRenderer.CellCentre(player, SpotLampHeight);
+    }
+
     public ICommand ResetLightsCommand { get; }
 
     // ---------- Constructor ----------
@@ -176,6 +268,7 @@ public class MainViewModel : ViewModelBase
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
         UpdateSunDirection();
+        _selectedLamp = LampOptions[0];
 
         ResetLightsCommand = new RelayCommand(() =>
         {
@@ -183,6 +276,9 @@ public class MainViewModel : ViewModelBase
             DirectionalIntensity = DefaultDirectional;
             SunAngle = DefaultSunAngle;
             SunHeight = DefaultSunHeight;
+            LampIntensity = DefaultLampIntensity;
+            SpotAngle = DefaultSpotAngle;
+            SelectedLamp = LampOptions[0];
         });
 
         MoveUpCommand = new RelayCommand(() => Move(Direction.Up), () => _session is not null);
@@ -262,6 +358,7 @@ public class MainViewModel : ViewModelBase
         if (_session is null) return;
 
         DynamicScene = _renderer.BuildDynamic(_session.CurrentWorld, _selectedTheme);
+        MoveLampToPlayer(); // the lamp follows the player
         OnPropertyChanged(nameof(GameMessage));
     }
 
