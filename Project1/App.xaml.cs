@@ -23,18 +23,24 @@ public partial class App : Application
         // The 3D resources are defined once in XAML; a theme is a set of materials picked by key prefix
         var renderer = new WorldRenderer((MeshGeometry3D)FindResource("CubeMesh"));
 
-        WorldTheme Theme(string name, string keyPrefix) => new(
-            Name: name,
-            Wall: (Material)FindResource(keyPrefix + "WallMaterial"),
-            Box: (Material)FindResource(keyPrefix + "BoxMaterial"),
-            Player: (Material)FindResource(keyPrefix + "PlayerMaterial"),
-            Floor: (Material)FindResource(keyPrefix + "FloorMaterial"),
-            Goal: (Material)FindResource(keyPrefix + "GoalMaterial"));
+        Material Res(string key) => (Material)FindResource(key);
 
         var themes = new[]
         {
-            Theme("Kleuren", ""),
-            Theme("Verhuisdag", "MovingDay."),
+            new WorldTheme(
+                Name: "Kleuren",
+                Wall: Res("WallMaterial"),
+                Boxes: new[] { Res("BoxMaterial") },
+                Player: Res("PlayerMaterial"),
+                Floor: Res("FloorMaterial"),
+                Goal: Res("GoalMaterial")),
+            new WorldTheme(
+                Name: "Verhuisdag",
+                Wall: Res("MovingDay.WallMaterial"),
+                Boxes: new[] { Res("MovingDay.BoxMaterial"), Res("MovingDay.TornBoxMaterial") },
+                Player: Res("MovingDay.PlayerMaterial"),
+                Floor: Res("MovingDay.FloorMaterial"),
+                Goal: Res("MovingDay.GoalMaterial")),
         };
 
         var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, themes);

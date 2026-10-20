@@ -18,6 +18,12 @@
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
+    <DiffuseMaterial x:Key="MovingDay.TornBoxMaterial" po:Freeze="True">
+        <DiffuseMaterial.Brush>
+            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/box-torn.jpg"/>
+        </DiffuseMaterial.Brush>
+    </DiffuseMaterial>
+
     <DiffuseMaterial x:Key="MovingDay.PlayerMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
             <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/player.jpg"/>

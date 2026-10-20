@@ -43,9 +43,13 @@ public sealed class WorldRenderer
     {
         var group = new Model3DGroup();
 
-        foreach (var box in world.Boxes)
-            group.Children.Add(Cube(theme.Box, box.Column, BoxSize / 2, box.Row,
+        for (int number = 0; number < world.Boxes.Count; number++)
+        {
+            var box = world.Boxes[number];
+            var material = theme.Boxes[number % theme.Boxes.Count];
+            group.Children.Add(Cube(material, box.Column, BoxSize / 2, box.Row,
                                     BoxSize, BoxSize, BoxSize));
+        }
 
         group.Children.Add(Cube(theme.Player, world.Player.Column, PlayerSize / 2, world.Player.Row,
                                 PlayerSize, PlayerSize, PlayerSize));
