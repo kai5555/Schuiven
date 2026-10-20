@@ -1,8 +1,6 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
-    <File Path="experimenten.md" />
-    <File Path="opvolging.md" />
   </Folder>
   <Project Path="Project1/Project1.csproj" />
   <Project Path="Project2/Project2.csproj" />
