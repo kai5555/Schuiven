@@ -382,6 +382,7 @@ public class MainViewModel : ViewModelBase
     public async Task LoadWorldsAsync()
     {
         _isLoading = true;
+        OnPropertyChanged(nameof(IsOffline)); // no reconnect button while the first load is busy
         StatusMessage = "Werelden laden...";
 
         var result = await _worldLoader.LoadAsync();
