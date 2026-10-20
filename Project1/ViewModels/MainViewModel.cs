@@ -47,12 +47,10 @@ public class MainViewModel : ViewModelBase
         private set => SetProperty(ref _staticScene, value);
     }
 
-    private Model3D _dynamicScene = new Model3DGroup();
-    public Model3D DynamicScene
-    {
-        get => _dynamicScene;
-        private set => SetProperty(ref _dynamicScene, value);
-    }
+    private readonly AnimatedPieces _pieces;
+
+    // Boxes and player: one long-lived group whose models are animated
+    public Model3D Pieces => _pieces.Group;
 
     // Bound two-way to the world list: reading shows progress, setting chooses a world
     public int CurrentLevelIndex
@@ -255,13 +253,15 @@ public class MainViewModel : ViewModelBase
 
     // ---------- Constructor ----------
 
-    public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, IReadOnlyList<WorldTheme> themes)
+    public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, AnimatedPieces pieces,
+                         IReadOnlyList<WorldTheme> themes)
     {
         if (themes.Count == 0)
             throw new ArgumentException("At least one theme is needed.", nameof(themes));
 
         _worldLoader = worldLoader;
         _renderer = renderer;
+        _pieces = pieces;
         Themes = themes;
         _selectedTheme = themes[0];
 
@@ -322,7 +322,10 @@ public class MainViewModel : ViewModelBase
         if (_session is null) return;
 
         if (_session.Move(direction) != MoveResult.Blocked)
-            RefreshPieces();
+        {
+            _pieces.MoveTo(_session.CurrentWorld); // slide and hop
+            AfterPiecesMoved();
+        }
     }
 
     private void Restart()
@@ -330,7 +333,8 @@ public class MainViewModel : ViewModelBase
         if (_session is null) return;
 
         _session.Restart();
-        RefreshPieces();
+        _pieces.SnapTo(_session.CurrentWorld); // straight back, no animation
+        AfterPiecesMoved();
     }
 
     private void GoToNextWorld()
@@ -341,23 +345,20 @@ public class MainViewModel : ViewModelBase
         RefreshWorld();
     }
 
-    // New world: rebuild everything and update the level info
+    // New world or new theme: rebuild the floor, walls and pieces, and update the level info
     private void RefreshWorld()
     {
         if (_session is null) return;
 
         StaticScene = _renderer.BuildStatic(_session.CurrentWorld, _selectedTheme);
-        RefreshPieces();
+        _pieces.Build(_session.CurrentWorld, _selectedTheme);
+        AfterPiecesMoved();
         OnPropertyChanged(nameof(LevelText));
         OnPropertyChanged(nameof(CurrentLevelIndex));
     }
 
-    // Same world, pieces moved: only rebuild boxes and player
-    private void RefreshPieces()
+    private void AfterPiecesMoved()
     {
-        if (_session is null) return;
-
-        DynamicScene = _renderer.BuildDynamic(_session.CurrentWorld, _selectedTheme);
         MoveLampToPlayer(); // the lamp follows the player
         OnPropertyChanged(nameof(GameMessage));
     }

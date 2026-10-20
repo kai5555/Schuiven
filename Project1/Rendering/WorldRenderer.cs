@@ -8,9 +8,6 @@ namespace Project1.Rendering;
 public sealed class WorldRenderer
 {
     private const double FloorThickness = 0.1;
-    private const double BoxSize = 0.9;
-    private const double PlayerSize = 0.6;
-
     private readonly MeshGeometry3D _cubeMesh;
 
     public WorldRenderer(MeshGeometry3D cubeMesh) => _cubeMesh = cubeMesh;
@@ -36,25 +33,6 @@ public sealed class WorldRenderer
                     group.Children.Add(Cube(theme.Wall, column, 0.5, row));
             }
         }
-
-        return Frozen(group);
-    }
-
-    // Boxes and player move: rebuilt after every move
-    public Model3DGroup BuildDynamic(World world, WorldTheme theme)
-    {
-        var group = new Model3DGroup();
-
-        for (int number = 0; number < world.Boxes.Count; number++)
-        {
-            var box = world.Boxes[number];
-            var material = theme.Boxes[number % theme.Boxes.Count];
-            group.Children.Add(Cube(material, box.Column, BoxSize / 2, box.Row,
-                                    BoxSize, BoxSize, BoxSize));
-        }
-
-        group.Children.Add(Cube(theme.Player, world.Player.Column, PlayerSize / 2, world.Player.Row,
-                                PlayerSize, PlayerSize, PlayerSize));
 
         return Frozen(group);
     }

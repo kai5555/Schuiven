@@ -23,7 +23,7 @@
 
             <ModelVisual3D Content="{Binding Lights}"/>
             <ModelVisual3D Content="{Binding StaticScene}"/>
-            <ModelVisual3D Content="{Binding DynamicScene}"/>
+            <ModelVisual3D Content="{Binding Pieces}"/>
         </helix:HelixViewport3D>
 
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
