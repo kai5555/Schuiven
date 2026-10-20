@@ -3,7 +3,7 @@
 public sealed class World
 {
     private readonly bool[,] _walls; // [row, column]
-    private readonly HashSet<Position> _boxes;
+    private readonly List<Position> _boxes; // index = box number, stays the same when a box is pushed
     private readonly Position _playerStart;
     private readonly List<Position> _boxStarts = new();
 
@@ -26,10 +26,11 @@ public sealed class World
             _walls[wall.Row, wall.Column] = true;
         }
 
-        _boxes = new HashSet<Position>();
+        _boxes = new List<Position>();
         foreach (var box in boxes)
         {
             EnsureInside(box, nameof(boxes));
+            if (_boxes.Contains(box)) continue; // never two boxes on one cell
             _boxes.Add(box);
             _boxStarts.Add(box);
         }
@@ -43,7 +44,7 @@ public sealed class World
     public int Rows { get; }
     public int Columns { get; }
     public Position Player { get; private set; }
-    public IReadOnlyCollection<Position> Boxes => _boxes;
+    public IReadOnlyList<Position> Boxes => _boxes;
 
     public bool IsInside(Position position) =>
         position.Row >= 0 && position.Row < Rows &&
@@ -77,15 +78,14 @@ public sealed class World
         if (!IsInside(boxTarget) || IsWall(boxTarget) || HasBox(boxTarget))
             return MoveResult.Blocked;
 
-        _boxes.Remove(target);
-        _boxes.Add(boxTarget);
+        _boxes[_boxes.IndexOf(target)] = boxTarget; // same box, new position
         Player = target;
         return MoveResult.PushedBox;
     }
     public void Restart()
     {
         _boxes.Clear();
-        _boxes.UnionWith(_boxStarts);
+        _boxes.AddRange(_boxStarts);
         Player = _playerStart;
     }
 

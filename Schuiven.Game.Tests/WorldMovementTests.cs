@@ -111,4 +111,15 @@ public class WorldMovementTests
         Assert.Equal(new Position(0, 0), world.Player);
         Assert.True(world.HasBox(new Position(0, 2)));
     }
+
+    [Fact]
+    public void TryMove_PushingABox_KeepsItsNumber()
+    {
+        var world = TestWorlds.FromRows("PB.B..");
+
+        world.TryMove(Direction.Right);
+
+        Assert.Equal(new Position(0, 2), world.Boxes[0]); // the pushed box, one cell further
+        Assert.Equal(new Position(0, 3), world.Boxes[1]); // the other box, untouched
+    }
 }
