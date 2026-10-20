@@ -1,10 +1,8 @@
-# Experimenten en verslag: Schuiven 3D
+# Experimenten en verslag
 
-Kaï Deneubourg, Applied Programming 2026-2027
+Dit verslag beschrijft hoe ik het 3D-schuifpuzzelspel in WPF heb opgebouwd en welke experimenten ik daarbij heb gedaan. Elk experiment volgt hetzelfde patroon: wat ik heb ingesteld, wat ik zag (met een screenshot) en hoe ik dat verklaar. Alle screenshots staan in `docs/experimenten/`.
 
-Dit verslag beschrijft hoe ik het 3D-schuifpuzzelspel *Schuiven* in WPF heb opgebouwd en welke experimenten ik daarbij heb gedaan. Elk experiment volgt hetzelfde patroon: wat ik heb ingesteld, wat ik zag (met een screenshot) en hoe ik dat verklaar. Alle screenshots staan in `docs/experimenten/`.
-
-Tenzij anders vermeld, gebruiken de lichtexperimenten de wereld "Kennismaking" in het kleurenthema, met de camera op zijn beginpositie.
+Tenzij anders vermeld, gebruiken de lichtexperimenten de wereld "Kennismaking" in het kleurenthema, met de camera op zijn beginpositie. De meeste screenshots zijn genomen toen de speler nog een kubus was; in de eindversie is de speler een bol (zie 2.4).
 
 ---
 
@@ -12,7 +10,7 @@ Tenzij anders vermeld, gebruiken de lichtexperimenten de wereld "Kennismaking" i
 
 ### 1.1 Het spel
 
-De speler duwt dozen over een rooster van 16 bij 9 vakjes en moet de meest rechtse kolom bereiken, op eender welke rij. De speler beweegt met de pijltjestoetsen, kan één doos tegelijk duwen, kan niet trekken en kan niet door muren of buiten het rooster. Met R herstart de huidige wereld, met Enter ga je na het winnen naar de volgende wereld, en door op een wereld in de lijst te klikken kan je een wereld kiezen. De werelden komen uit een MongoDB-databank; is die onbereikbaar, dan speelt het spel verder met lokale werelden.
+De speler duwt dozen over een rooster van 16 bij 9 vakjes en moet de meest rechtse kolom bereiken, op eender welke rij. De speler beweegt met de pijltjestoetsen, kan één doos tegelijk duwen, kan niet trekken en kan niet door muren of buiten het rooster. Met R herstart de huidige wereld, met Enter ga je na het winnen naar de volgende wereld, en door op een wereld in de lijst te klikken kan je een wereld kiezen. De speler is een bol die springt en naar het volgende vakje glijdt, en geduwde dozen schuiven mee. Je kan kiezen tussen een overzichtscamera, die je vrij kan draaien en zoomen, en een vaste camera die de speler van achteren volgt. De werelden komen uit een MongoDB-databank; is die onbereikbaar, dan speelt het spel verder met lokale werelden.
 
 ### 1.2 Opbouw van de solution
 
@@ -27,7 +25,7 @@ Ik heb de toepassing opgesplitst in vier projecten, zodat de spellogica volledig
 
 Alle afhankelijkheden lopen in één richting, naar `Schuiven.Game` toe. Die library kent geen WPF en geen MongoDB, en de compiler dwingt dat af: wie per ongeluk een WPF-type in het model gebruikt, krijgt het niet gebouwd. De libraries hebben een naam die zegt wat erin zit, en niet een naam naar de opdracht, omdat opdracht 2 verder bouwt op opdracht 1.
 
-De WPF-toepassing volgt het MVVM-patroon. `MainWindow.xaml` bevat enkel de layout en bindings. `MainViewModel` houdt de toestand bij (de huidige wereld, de 3D-scène, de belichting, het thema) en meldt wijzigingen via `INotifyPropertyChanged`. Knoppen zijn gekoppeld aan `ICommand`-objecten (`RelayCommand`). De klassen `ViewModelBase` en `RelayCommand` heb ik zelf geschreven, zodat ik geen extra pakket nodig had en begrijp wat ze doen.
+De WPF-toepassing volgt het MVVM-patroon. `MainWindow.xaml` bevat enkel de layout en bindings. `MainViewModel` houdt de toestand bij (de huidige wereld, de 3D-scène, de belichting, het thema) en meldt wijzigingen via `INotifyPropertyChanged`. Knoppen zijn gekoppeld aan `ICommand`-objecten (`RelayCommand`). De klassen ViewModelBase en RelayCommand heb ik zelf geschreven in plaats van een pakket zoals CommunityToolkit.Mvvm te gebruiken: ze zijn kort, en zo heeft de toepassing geen extra afhankelijkheid.
 
 De interface `IWorldRepository` staat in `Schuiven.Game`: het spel bepaalt *wat* het nodig heeft (een lijst werelden), en `Schuiven.Data` bepaalt *hoe* die opgehaald worden. Alle objecten worden op één plaats samengesteld, in `App.xaml.cs` (de *composition root*), en via de constructor doorgegeven (dependency injection).
 
@@ -35,7 +33,7 @@ De interface `IWorldRepository` staat in `Schuiven.Game`: het spel bepaalt *wat*
 
 - **Toetsenbord en MVVM.** Een `KeyBinding` in XAML werkt enkel als het element met de focus de toets niet zelf gebruikt. De sliders en de Helix-viewport gebruiken de pijltjestoetsen zelf, waardoor een pijltje een slider zou verschuiven in plaats van de speler. Daarom vang ik de toetsen op met `PreviewKeyDown` op het venster, dat de toets ziet vóór elk ander element. De code-behind vertaalt enkel een toets naar een command en bevat geen spellogica. Een volledig code-behind-vrije oplossing (met behaviors) kan ook, maar is veel omslachtiger voor hetzelfde resultaat.
 - **3D-resources in XAML.** De kubus-mesh en de materialen staan één keer als resources in XAML, en de code plaatst per vakje een kopie. Dat is lichter voor de CPU dan per vakje nieuwe geometrie te bouwen (zie hoofdstuk 2).
-- **Extra's.** Naast de verplichte functionaliteit heb ik een levelkeuze, een instelbare zonrichting en een lamp boven de speler (puntlicht of spotlicht) toegevoegd.
+- **Extra's.** Naast de verplichte functionaliteit heb ik een levelkeuze, een instelbare zonrichting, een lamp boven de speler (puntlicht of spotlicht), een springende bol als speler met schuivende dozen, en een derde-persoonscamera toegevoegd.
 
 ---
 
@@ -43,7 +41,7 @@ De interface `IWorldRepository` staat in `Schuiven.Game`: het spel bepaalt *wat*
 
 ### 2.1 De kubus: mesh, driehoeken, normalen en texture-coördinaten
 
-Elk object in de wereld (muur, doos, speler, vloertegel) is een kubus met ribbe 1, gecentreerd in de oorsprong. De kubus is een `MeshGeometry3D` met vier eigenschappen:
+De muren, dozen en vloertegels zijn kubussen met ribbe 1, gecentreerd in de oorsprong. De speler is een bol (zie 2.4). De kubus is een `MeshGeometry3D` met vier eigenschappen:
 
 - **`Positions`**: de hoekpunten. Ik gebruik er 24 in plaats van 8: vier per vlak. Een hoekpunt van een kubus hoort bij drie vlakken, en elk vlak heeft op dat punt andere informatie nodig. Zo is hetzelfde hoekpunt de linkerbovenhoek van de ene afbeelding en de rechteronderhoek van een andere. Met aparte hoekpunten krijgt elk vlak ook zijn eigen normaal, waardoor de randen scherp blijven. Met 8 gedeelde hoekpunten zou WPF de normalen van de aangrenzende vlakken uitmiddelen, en zou de kubus er afgerond uitzien.
 - **`TriangleIndices`**: welke hoekpunten samen een driehoek vormen. 3D-graphics werken enkel met driehoeken, dus elk vierkant vlak bestaat uit twee driehoeken (`0 1 2` en `0 2 3`). Een kubus heeft er dus 12.
@@ -64,7 +62,7 @@ In de tussentijdse demo bouwde ik deze kubus in C# (`CubeBuilder`). In het spel 
 
 Per soort object staat er één materiaal als resource: muur, doos, speler, vloer en doel. Alle objecten delen dezelfde mesh. `WorldRenderer` maakt per object enkel een `GeometryModel3D` aan die naar die gedeelde mesh verwijst, met een eigen materiaal en een eigen transformatie:
 
-- eerst een `ScaleTransform3D` (een doos is 0,9 van een vakje, de speler 0,6, een vloertegel is 0,1 dik),
+- eerst een `ScaleTransform3D` (een doos is 0,9 van een vakje, een vloertegel is 0,1 dik),
 - daarna een `TranslateTransform3D` naar het juiste vakje. Omgekeerd zou de schaal ook de verplaatsing vergroten, en zou alles op de verkeerde plaats staan.
 
 Kolom wordt X (naar rechts), rij wordt Z (naar de camera toe), en Y is omhoog. Rij 0, de bovenste regel van de map-tekst, ligt dus het verst van de camera, zodat het level eruitziet zoals de map en "pijltje omhoog" van je weg beweegt.
@@ -74,7 +72,7 @@ De mesh en materialen zijn bevroren met `po:Freeze="True"`. WPF hoeft bevroren o
 De scène bestaat uit twee delen:
 
 - **Statisch**: de vloer, de doelkolom en de muren. Die veranderen nooit tijdens een level en worden één keer per wereld opgebouwd.
-- **Dynamisch**: de dozen en de speler. Die worden na elke geslaagde zet opnieuw opgebouwd.
+- **Dynamisch**: de dozen en de speler. Die worden één keer per wereld aangemaakt, en na elke zet met een animatie naar hun nieuwe vakje verschoven (zie 2.4).
 
 De vloer bestaat uit één tegel per vakje. Oorspronkelijk was het één uitgerekte plaat; waarom ik die heb opgesplitst, beschrijf ik in experiment L11 (hoofdstuk 3).
 
@@ -82,7 +80,7 @@ De vloer bestaat uit één tegel per vakje. Oorspronkelijk was het één uitgere
 
 Ik gebruik een `PerspectiveCamera` op positie (7.5, 16, 22), met `LookDirection` (0, −16, −18). Die kijkrichting wijst precies naar het midden van het rooster (7.5, 0, 4). Het `FieldOfView` is 45°. In WPF is dat de horizontale kijkhoek; daarom staat de camera ongeveer 24 eenheden van het midden, zodat de 16 kolommen net in beeld passen.
 
-Voor de camerabesturing gebruik ik **HelixToolkit.Wpf**. Die levert de `HelixViewport3D`, een omhulsel rond de gewone WPF-`Viewport3D` dat de camera met de muis laat draaien (rechtermuisknop), zoomen (scrollwiel) en verplaatsen (middelste muisknop). Ik koos die bibliotheek omdat ze gemaakt is voor de ingebouwde WPF 3D en de camera bestuurt zonder de scène zelf over te nemen. Alle 3D-vormen, materialen en lichten zijn gewone WPF; de hulpklassen van Helix voor vormen en licht (zoals `BoxVisual3D` of `DefaultLights`) gebruik ik niet, zoals de opgave vraagt.
+Voor de camerabesturing gebruik ik **HelixToolkit.Wpf**. Die levert de `HelixViewport3D`, een omhulsel rond de gewone WPF-`Viewport3D` dat de camera met de muis laat draaien (rechtermuisknop), zoomen (scrollwiel) en verplaatsen (middelste muisknop). Ik koos die bibliotheek omdat ze gemaakt is voor de ingebouwde WPF 3D en de camera bestuurt zonder de scène zelf over te nemen. Alle 3D-vormen, materialen en lichten zijn gewone WPF; de hulpklassen van Helix voor vormen en licht (zoals `BoxVisual3D` of `DefaultLights`) gebruik ik niet.
 
 #### Experiment C1: de kijkhoek (FieldOfView)
 
@@ -90,13 +88,47 @@ Voor de camerabesturing gebruik ik **HelixToolkit.Wpf**. Die levert de `HelixVie
 | --- | --- | --- |
 | ![FieldOfView 20](docs/experimenten/camera-fov-20.png) | ![FieldOfView 45](docs/experimenten/camera-fov-45.png) | ![FieldOfView 90](docs/experimenten/camera-fov-90.png) |
 
-Met dezelfde camerapositie bepaalt de kijkhoek hoeveel van de scène in beeld komt. Bij 20° werkt de camera als een telelens: je ziet maar een klein stuk van het level, sterk ingezoomd. Bij 90° werkt hij als een groothoeklens: het level wordt klein en ligt ver weg. 45° toont het volledige level zonder veel lege ruimte.
+Met dezelfde camerapositie bepaalt de kijkhoek hoeveel van de scène in beeld komt. Bij 20° zie je maar een klein stuk van het level. Bij 90° wordt het level klein en ligt het ver weg. 45° toont het volledige level zonder veel lege ruimte.
 
 #### Experiment C2: orthografische camera
 
 ![Orthografische camera](docs/experimenten/camera-orthografisch.png)
 
 Bij een `OrthographicCamera` zijn verre en nabije objecten even groot: er is geen perspectief. Het rooster wordt een rechthoek in plaats van een trapezium, en de muren lijken eerder een 2D-plattegrond. Dat geeft een goed overzicht, maar je verliest het gevoel van diepte. Ik heb voor de perspectiefcamera gekozen, omdat de opgave een 3D-voorstelling vraagt en omdat de diepte helpt om te zien welke muren en dozen voor of achter elkaar staan.
+
+#### De derde-persoonscamera
+
+Naast de overzichtscamera kan de speler kiezen voor een camera die hem volgt. Die hangt 4,5 eenheden links van en 3,5 boven de speler, en kijkt naar rechts, naar de doelkolom, net een stukje voor de speler uit. In die modus zijn draaien, zoomen en verplaatsen met de muis uitgeschakeld: de eigenschappen `IsRotationEnabled`, `IsPanEnabled` en `IsZoomEnabled` van de `HelixViewport3D` zijn gebonden aan `IsFreeCamera` in de ViewModel.
+
+Mijn eerste versie keek in dezelfde richting als de overzichtscamera, van voren naar achteren. Het doel lag dan opzij, en je zag vooral de muren naast de speler. Daarom kijkt de camera nu naar het doel. Daardoor kloppen de pijltjes niet meer met het scherm: "pijltje rechts" zou de speler het scherm in laten gaan. In de derde persoon zijn de pijltjes daarom relatief aan de camera, zoals in de meeste games: omhoog is vooruit (een kolom naar rechts), omlaag is achteruit, en links en rechts gaan opzij (een rij naar boven of naar onder). Die omzetting zit in de ViewModel, omdat ze afhangt van hoe je kijkt en niet van de spelregels; het model krijgt nog steeds gewoon een richting in het rooster. Het zijpaneel legt dat uit.
+
+De ViewModel bepaalt waar de camera moet staan (`CameraPosition` en `CameraLookDirection`). De view, `MainWindow.xaml.cs`, verplaatst de camera daarheen met een animatie van 250 ms. Die animatie zet eerst de echte waarde op de eindwaarde en laat zichzelf na afloop los (`FillBehavior.Stop`). Een animatie die op haar eindwaarde blijft hangen, zou de camera vastzetten, en dan zou Helix hem in het overzicht niet meer kunnen draaien. In het overzicht volgt de camera de speler niet, zodat een zet de zelf gekozen camerahoek niet ongedaan maakt.
+
+### 2.4 De speler als bol, en animaties
+
+#### De bol
+
+De speler is een bol met straal 0,35, opgebouwd als een raster van ringen: 16 ringen van boven naar onder, elk verdeeld in 32 stukken rondom. Dat geeft 561 hoekpunten en 1024 driehoeken, met per vakje van het raster twee driehoeken, tegen de wijzers van de klok in gezien van buitenaf.
+
+Anders dan bij de kubus geef ik hier zelf de **normalen** op. Bij een bol is de normaal op elk punt gewoon de richting vanuit het middelpunt. Omdat die normalen geleidelijk veranderen, ziet de bol er glad uit in plaats van hoekig. En omdat er veel hoekpunten zijn, werken het puntlicht en de belichting veel beter op de bol dan op een kubus (zie L11).
+
+Voor de **texture-coördinaten** heb ik twee aanpakken geprobeerd:
+
+- **Projectie van voren.** Eerst projecteerde ik de afbeelding recht van voren op de bol, zoals een dia-projector: elk hoekpunt kreeg het punt van de afbeelding dat er van voren gezien voor ligt. Het gezicht werd zo niet uitgerekt, maar de afbeelding verscheen aan de achterkant nog eens, in spiegelbeeld. De smiley stond er dus twee keer op.
+- **Rondgewikkeld, zoals een wereldbol.** Nu wordt de afbeelding één keer rond de bol gewikkeld. De horizontale coördinaat u gaat rond de bol (van 0 tot 1 is 360°), de verticale v van de bovenkant (0) naar de onderkant (1). De hoek rond de bol begint aan de achterkant (`+ Math.PI`), zodat het midden van de afbeelding, waar het gezicht staat, naar de camera kijkt. De naad, waar u van 1 naar 0 springt, ligt aan de achterkant. Daar ligt een dubbele rij hoekpunten, één met u = 1 en één met u = 0, zodat de afbeelding daar niet achterstevoren uitgerekt wordt. Aan de polen wordt de afbeelding samengeknepen, net zoals de poolgebieden op een wereldkaart, maar daar staat enkel effen geel.
+
+De bol staat niet in XAML, zoals de kubus, maar wordt in code gemaakt (`SphereBuilder`). Honderden hoekpunten met de hand uitschrijven is niet haalbaar. Hij wordt wel maar één keer gemaakt, bevroren en gedeeld, zodat het voordeel voor de CPU hetzelfde blijft.
+
+#### Animaties
+
+Zolang de dozen en de speler na elke zet opnieuw opgebouwd werden, kon ik niets animeren: het object dat moest bewegen, bestond een frame later al niet meer. De klasse `AnimatedPieces` maakt daarom per wereld één model per doos en één voor de speler aan, en verschuift die daarna.
+
+- Elk stuk heeft een `TranslateTransform3D` voor zijn vakje. Na een zet vergelijkt `MoveTo` het vakje van elk stuk met de wereld, en laat het de verschoven stukken in 150 ms naar hun nieuwe vakje glijden, met een `DoubleAnimation` op `OffsetX` en `OffsetZ`. Een `QuadraticEase` laat de beweging snel starten en zacht afremmen.
+- De speler heeft een tweede `TranslateTransform3D` voor de sprong: in 75 ms 0,4 omhoog, en met `AutoReverse` even snel terug. Omdat de sprong en het glijden elk hun eigen transformatie hebben, storen ze elkaar niet.
+- Een animatie zonder beginwaarde vertrekt van de waarde waar ze nu staat. Druk je snel na elkaar op een pijltje, dan beweegt de bol dus vloeiend verder.
+- Bij herstarten stopt `SnapTo` alle animaties met `BeginAnimation(..., null)` en zet het de stukken meteen terug op hun startplaats.
+- Doos nummer N houdt zijn eigen model. Daardoor schuift een geduwde doos mee in plaats van te verspringen: hier kwam het vaste nummer van de dozen (zie 4.1) goed van pas.
+- Het model blijft de baas: `World` heeft de zet al uitgevoerd voor er iets beweegt. Een animatie kan dus nooit een spelregel breken, en de unit-testen blijven gelden.
 
 ---
 
@@ -210,7 +242,7 @@ Met een kegel van 70° ontstaat een duidelijke lichtvlek rond de speler. De rand
 
 Toen ik de lamp toevoegde, werden de muren rond de speler mooi verlicht, maar op de vloer zag je haast niets (links). De vloer was toen één grote, uitgerekte kubus met maar vier hoekpunten aan de bovenkant, allemaal ver van de lamp.
 
-WPF berekent de belichting enkel op de **hoekpunten** van een mesh en vult de kleur daartussen in (*per-vertex lighting* of *Gouraud shading*). Het licht in het midden van een vlak wordt dus niet berekend. Bij een vlak van 16 bij 9 vakjes met vier hoekpunten verdwijnt een lichtvlek in het midden volledig.
+WPF berekent de belichting enkel op de **hoekpunten** van een mesh en vult de kleur daartussen in. Het licht in het midden van een vlak wordt dus niet berekend. Bij een vlak van 16 bij 9 vakjes met vier hoekpunten verdwijnt een lichtvlek in het midden volledig.
 
 Daarom heb ik de vloer opgesplitst in een tegel per vakje. Elke hoek van een vakje heeft nu een hoekpunt, en de lichtvlek wordt zichtbaar (rechts, in het thema Verhuisdag). De rand van de vlek blijft wel wat hoekig, omdat het licht nog steeds enkel op de hoeken van de tegels berekend wordt. Een level heeft nu 144 vloertegels in plaats van één plaat, maar ze delen allemaal dezelfde mesh, en de vloer wordt maar één keer per wereld opgebouwd.
 
@@ -259,7 +291,7 @@ Om dozen in verschillende varianten te tonen, heeft een thema een lijst doosmate
 | --- | --- |
 | ![Thema Kleuren](docs/experimenten/thema-kleuren.png) | ![Thema Verhuisdag](docs/experimenten/thema-verhuisdag.png) |
 
-Het level, de positie van de speler en de belichting zijn identiek; enkel de materialen zijn anders. In het thema Verhuisdag staat de smiley ook op de bovenkant van de speler, omdat elke kubus één materiaal heeft en dus op alle zes de vlakken dezelfde afbeelding toont.
+Het level, de positie van de speler en de belichting zijn identiek; enkel de materialen zijn anders. Op deze screenshot was de speler nog een kubus. Daarom stond de smiley ook op de bovenkant: een kubus heeft één materiaal, en toont dus op alle zes de vlakken dezelfde afbeelding. Op de bol staat het gezicht vooraan (zie 2.4).
 
 ### 4.2 Materialen
 
@@ -293,7 +325,7 @@ Het doel kreeg een `MaterialGroup` van een geel `DiffuseMaterial` en een `Emissi
 
 In de wereld "Pakhuis", met het puntlicht en zonder zonlicht, kregen de dozen een `MaterialGroup` van een bruin `DiffuseMaterial` en een wit `SpecularMaterial`. Bij `SpecularPower` 5 zijn de bovenkanten van de dozen naast de lamp bijna wit: de glans is breed en sterk. Bij 20 is de glans zwakker, en bij 100 is ze nauwelijks nog te zien. Een hogere `SpecularPower` maakt de glans kleiner en scherper; met een lage waarde verspreidt ze zich over een groter deel van het vlak.
 
-Je ziet geen klein, scherp glanspunt, zoals op een echte glanzende doos, maar een vlak dat in zijn geheel lichter wordt. Ook de glans wordt immers per hoekpunt berekend, en een vlak van een doos heeft maar vier hoeken. Ver van de lamp en met de standaardzon zag ik eerst helemaal geen verschil: het licht weerkaatste dan niet naar de camera. Op een vorm met veel hoekpunten, zoals een bol, zou de glans wel mooi zichtbaar zijn.
+Je ziet geen klein, scherp glanspunt, zoals op een echte glanzende doos, maar een vlak dat in zijn geheel lichter wordt. Ook de glans wordt immers per hoekpunt berekend, en een vlak van een doos heeft maar vier hoeken. Ver van de lamp en met de standaardzon zag ik eerst helemaal geen verschil: het licht weerkaatste dan niet naar de camera. Op een vorm met veel hoekpunten, zoals de bol die de speler nu is, zou de glans wel als echt glanspunt zichtbaar moeten zijn.
 
 ### 4.3 Beperking: enkel kleur-textures
 
@@ -312,7 +344,7 @@ Alle spelregels zitten in de library `Schuiven.Game`, die geen enkele verwijzing
 - **`WorldParser`**: zet de tekst van een wereld uit de databank om naar een `World`.
 - **`GameSession`**: speelt de werelden in volgorde, met herstarten, naar de volgende wereld gaan en een wereld kiezen.
 
-De ViewModel vraagt het model enkel om een zet, en tekent de scène opnieuw als die gelukt is. Of een zet mag, beslist enkel het model.
+De ViewModel vraagt het model enkel om een zet, en laat de stukken bewegen als die gelukt is. In de derde-persoonscamera zet de ViewModel eerst de ingedrukte toets om naar een richting in het rooster (zie 2.3). Of een zet mag, beslist enkel het model.
 
 `TryMove` werkt in deze volgorde:
 
@@ -356,10 +388,6 @@ Bij elke geweigerde zet controleer ik ook dat er **niets veranderd** is: een zet
 
 **Resultaat:** alle 42 testen slagen. Dat zijn 32 testmethodes: een `[Theory]` met meerdere `[InlineData]`-regels telt als één methode, maar wordt per regel uitgevoerd.
 ![Alle 42 unit-testen geslaagd](docs/experimenten/unit-testen.png)
-
-### 5.3 De tests als vangnet bij een refactoring
-
-Toen ik de dozen van een `HashSet` naar een `List` omzette (zie hoofdstuk 4), en later `GoToNextWorld` herschreef met de nieuwe methode `GoToWorld`, bleven alle bestaande tests groen. Dat bewees dat die wijzigingen geen enkele spelregel hadden veranderd.
 
 ---
 
@@ -421,7 +449,7 @@ Ik heb drie situaties getest: met internet, zonder internet, en zonder `.env`-be
 | `wall.jpg` | [Bricks085](https://ambientcg.com/view?id=Bricks085), ambientCG | CC0 |
 | `floor.jpg` | [Planks037A](https://ambientcg.com/view?id=Planks037A), ambientCG | CC0 |
 | `goal.jpg` | Zelf gemaakt | – |
-| `player.jpg` | [Smiley](https://pixabay.com/nl/images/download/x-98458_1920.png), Pixabay (voorlopig, wordt later vervangen door een 3D-bol) | Pixabay-licentie |
+| `player.jpg` | [Smiley](https://wallpapercave.com/yellow-smile-wallpapers), WallpaperCave | Onbekend |
 
 Van de ambientCG-textures gebruik ik enkel de kleurafbeelding (`_Color.jpg`) in de 1K-versie.
 
