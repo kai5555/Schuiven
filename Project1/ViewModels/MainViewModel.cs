@@ -41,9 +41,9 @@ public class MainViewModel : ViewModelBase
         get => _selectedTheme;
         set
         {
-            if (value is null) return; 
+            if (value is null) return;
             if (SetProperty(ref _selectedTheme, value))
-                RefreshWorld(); 
+                RefreshWorld();
         }
     }
     private GameSession? _session;
