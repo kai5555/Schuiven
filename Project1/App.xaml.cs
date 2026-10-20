@@ -20,7 +20,7 @@ public partial class App : Application
         var online = new MongoWorldRepository(connectionString);
         var local = new FileWorldRepository(Path.Combine(AppContext.BaseDirectory, "Levels", "worlds.json"));
 
-        // The 3D resources are defined once in XAML; a theme is a set of materials picked by key prefix
+        // The 3D resources are defined once in XAML; each theme lists its materials by resource key
         var renderer = new WorldRenderer((MeshGeometry3D)FindResource("CubeMesh"));
 
         Material Res(string key) => (Material)FindResource(key);
