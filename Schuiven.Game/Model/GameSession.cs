@@ -28,13 +28,20 @@ public sealed class GameSession
     public MoveResult Move(Direction direction) => CurrentWorld.TryMove(direction);
 
     public void Restart() => CurrentWorld.Restart();
+    public void GoToWorld(int index)
+    {
+        if (index < 0 || index >= LevelCount)
+            throw new ArgumentOutOfRangeException(nameof(index));
+
+        LevelIndex = index;
+        CurrentWorld = WorldParser.Parse(_worlds[index]);
+    }
 
     public void GoToNextWorld()
     {
         if (!CanGoToNextWorld)
             throw new InvalidOperationException("The current world must be won before going to the next one.");
 
-        LevelIndex++;
-        CurrentWorld = WorldParser.Parse(_worlds[LevelIndex]);
+        GoToWorld(LevelIndex + 1);
     }
 }
