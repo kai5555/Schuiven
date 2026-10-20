@@ -20,7 +20,8 @@ public static class SphereBuilder
 
             for (int slice = 0; slice <= slices; slice++)
             {
-                double theta = 2 * Math.PI * slice / slices; // angle around the vertical axis
+                // Start at the back of the sphere, so the middle of the image (u = 0.5) faces the camera (+Z)
+                double theta = 2 * Math.PI * slice / slices + Math.PI;
                 var normal = new Vector3D(ring * Math.Sin(theta), y, ring * Math.Cos(theta));
 
                 mesh.Positions.Add(new Point3D(normal.X * radius, normal.Y * radius, normal.Z * radius));
@@ -29,9 +30,9 @@ public static class SphereBuilder
                 // given explicitly, WPF shades the sphere smoothly instead of in facets
                 mesh.Normals.Add(normal);
 
-                // Project the image straight from the front (+Z, towards the camera),
-                // so a face texture is not stretched around the whole sphere
-                mesh.TextureCoordinates.Add(new Point(0.5 + normal.X / 2, 0.5 - normal.Y / 2));
+                // Wrap the image once around the sphere, like a globe: u goes around (0 .. 1 = 360°),
+                // v from the top (0) to the bottom (1). The seam where u jumps from 1 to 0 is at the back.
+                mesh.TextureCoordinates.Add(new Point((double)slice / slices, (double)stack / stacks));
             }
         }
 
