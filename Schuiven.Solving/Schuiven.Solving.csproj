@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
+  </ItemGroup>
+
 </Project>
