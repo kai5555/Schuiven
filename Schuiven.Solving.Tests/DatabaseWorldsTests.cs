@@ -2,6 +2,7 @@
 using System.Text.Json.Serialization;
 using Schuiven.Game.Model;
 using Schuiven.Game.Worlds;
+using Xunit.Abstractions;
 
 namespace Schuiven.Solving.Tests;
 
@@ -18,7 +19,10 @@ public class DatabaseWorldsTests
         [property: JsonPropertyName("length")] int Length,
         [property: JsonPropertyName("width")] int Width,
         [property: JsonPropertyName("map")] string Map);
+    private readonly ITestOutputHelper _output;
 
+    // xUnit passes this in; whatever is written to it appears under the test in Test Explorer
+    public DatabaseWorldsTests(ITestOutputHelper output) => _output = output;
     private static IReadOnlyList<WorldDefinition> LoadWorlds()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "TestData", "database-worlds.json");
@@ -53,6 +57,8 @@ public class DatabaseWorldsTests
         var world = WorldParser.Parse(definition);
 
         var result = new BfsSolver().Solve(world, Limits);
+        _output.WriteLine($"{name}: {result.Outcome}, {result.Moves.Count} zetten, " +
+                  $"{result.ExploredStates:N0} toestanden, {result.Elapsed.TotalMilliseconds:N1} ms");
 
         Assert.Equal(SolverOutcome.Solved, result.Outcome);
         foreach (var move in result.Moves)
