@@ -1,7 +1,7 @@
 ﻿using System.Windows.Media.Media3D;
 using Schuiven.Game.Model;
 
-namespace Project1.Rendering;
+namespace Schuiven.Wpf.Rendering;
 
 // Places a copy of the shared cube mesh on each cell of a world.
 // Coordinates: column -> X (to the right), row -> Z (towards the camera), Y is up.

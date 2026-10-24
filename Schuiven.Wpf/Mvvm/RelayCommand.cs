@@ -1,6 +1,6 @@
 ﻿using System.Windows.Input;
 
-namespace Project1.ViewModels;
+namespace Schuiven.Wpf.Mvvm;
 
 public class RelayCommand : ICommand
 {

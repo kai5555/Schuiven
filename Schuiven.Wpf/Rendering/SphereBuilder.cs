@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Media.Media3D;
 
-namespace Project1.Rendering;
+namespace Schuiven.Wpf.Rendering;
 
 // Builds a sphere once. Unlike the cube it has hundreds of vertices, too many to write
 // by hand in XAML, so it is generated here; it is frozen and shared just like the XAML resources.

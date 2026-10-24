@@ -2,7 +2,7 @@
 using System.Windows;
 using System.Windows.Media.Media3D;
 using DotNetEnv;
-using Project1.Rendering;
+using Schuiven.Wpf.Rendering;
 using Project1.ViewModels;
 using Schuiven.Data;
 

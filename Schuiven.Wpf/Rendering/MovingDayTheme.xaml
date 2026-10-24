@@ -8,38 +8,38 @@
 
     <DiffuseMaterial x:Key="MovingDay.WallMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/wall.jpg"/>
+            <ImageBrush ImageSource="pack://application:,,,/Schuiven.Wpf;component/Assets/MovingDay/wall.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
     <DiffuseMaterial x:Key="MovingDay.BoxMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/box.jpg"/>
+            <ImageBrush ImageSource="pack://application:,,,/Schuiven.Wpf;component/Assets/MovingDay/box.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
     <DiffuseMaterial x:Key="MovingDay.TornBoxMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/box-torn.jpg"/>
+            <ImageBrush ImageSource="pack://application:,,,/Schuiven.Wpf;component/Assets/MovingDay/box-torn.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
     <DiffuseMaterial x:Key="MovingDay.PlayerMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/player.jpg"/>
+            <ImageBrush ImageSource="pack://application:,,,/Schuiven.Wpf;component/Assets/MovingDay/player.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
     <!-- The floor and goal are one tile per cell, so each tile shows the whole image once -->
     <DiffuseMaterial x:Key="MovingDay.FloorMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/floor.jpg"/>
+            <ImageBrush ImageSource="pack://application:,,,/Schuiven.Wpf;component/Assets/MovingDay/floor.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 
     <DiffuseMaterial x:Key="MovingDay.GoalMaterial" po:Freeze="True">
         <DiffuseMaterial.Brush>
-            <ImageBrush ImageSource="pack://application:,,,/Assets/MovingDay/goal.jpg"/>
+            <ImageBrush ImageSource="pack://application:,,,/Schuiven.Wpf;component/Assets/MovingDay/goal.jpg"/>
         </DiffuseMaterial.Brush>
     </DiffuseMaterial>
 </ResourceDictionary>

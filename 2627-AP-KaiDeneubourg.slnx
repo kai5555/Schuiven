@@ -9,4 +9,5 @@
   <Project Path="Schuiven.Game/Schuiven.Game.csproj" Id="041150fd-a99a-434c-8bc4-7d7b18892fa9" />
   <Project Path="Schuiven.Solving.Tests/Schuiven.Solving.Tests.csproj" Id="54045d4f-dd01-48f7-b78c-bab1dfb681aa" />
   <Project Path="Schuiven.Solving/Schuiven.Solving.csproj" Id="b9f9a03c-7762-4bfd-a3eb-97632a601092" />
+  <Project Path="Schuiven.Wpf/Schuiven.Wpf.csproj" Id="6d7f3438-6b77-47b6-b71a-d269497fdf01" />
 </Solution>

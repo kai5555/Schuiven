@@ -1,6 +1,6 @@
 ﻿using System.Windows.Media.Media3D;
 
-namespace Project1.Rendering;
+namespace Schuiven.Wpf.Rendering;
 
 // The materials for each kind of object; switching theme = switching this object.
 // Boxes can have several variants: box number N uses variant N modulo the count.

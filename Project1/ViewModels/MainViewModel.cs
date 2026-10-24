@@ -2,7 +2,8 @@
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
-using Project1.Rendering;
+using Schuiven.Wpf.Mvvm;
+using Schuiven.Wpf.Rendering;
 using Schuiven.Data;
 using Schuiven.Game.Model;
 using Schuiven.Game.Worlds;

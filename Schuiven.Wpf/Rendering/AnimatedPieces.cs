@@ -3,7 +3,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 using Schuiven.Game.Model;
 
-namespace Project1.Rendering;
+namespace Schuiven.Wpf.Rendering;
 
 // Boxes and player as long-lived models whose positions are animated after a move,
 // instead of being rebuilt. Box number N keeps the same model, so a pushed box slides.
