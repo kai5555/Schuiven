@@ -25,25 +25,7 @@ public partial class App : Application
         var renderer = new WorldRenderer(cubeMesh);
         var pieces = new AnimatedPieces(cubeMesh);
 
-        Material Res(string key) => (Material)FindResource(key);
-
-        var themes = new[]
-        {
-            new WorldTheme(
-                Name: "Kleuren",
-                Wall: Res("WallMaterial"),
-                Boxes: new[] { Res("BoxMaterial") },
-                Player: Res("PlayerMaterial"),
-                Floor: Res("FloorMaterial"),
-                Goal: Res("GoalMaterial")),
-            new WorldTheme(
-                Name: "Verhuisdag",
-                Wall: Res("MovingDay.WallMaterial"),
-                Boxes: new[] { Res("MovingDay.BoxMaterial"), Res("MovingDay.TornBoxMaterial") },
-                Player: Res("MovingDay.PlayerMaterial"),
-                Floor: Res("MovingDay.FloorMaterial"),
-                Goal: Res("MovingDay.GoalMaterial")),
-        };
+        var themes = WorldThemes.FromResources(this);
 
         var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, pieces, themes);
         new MainWindow { DataContext = viewModel }.Show();
