@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
-using System.Text.Json.Serialization;
-using Schuiven.Game.Model;
+﻿using Schuiven.Game.Model;
 using Schuiven.Game.Worlds;
+using Schuiven.Solving.Heuristics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Xunit.Abstractions;
 
 namespace Schuiven.Solving.Tests;
@@ -66,23 +67,32 @@ public class DatabaseWorldsTests
         Assert.True(world.IsWon);
     }
 
+    // Both A* variants must find a solution exactly as short as BFS: their heuristics never overestimate
     [Theory]
     [MemberData(nameof(WorldNames))]
     public void AStar_FindsAsShortASolutionAsBfs(string name)
     {
         var definition = LoadWorlds().Single(w => w.Name == name);
         var bfs = new BfsSolver().Solve(WorldParser.Parse(definition), Limits);
-        var world = WorldParser.Parse(definition);
-        var aStar = new AStarSolver().Solve(world, Limits);
+        _output.WriteLine($"{name}: {bfs.Moves.Count} zetten | BFS {bfs.ExploredStates:N0} toestanden, {bfs.Elapsed.TotalMilliseconds:N1} ms");
 
-        _output.WriteLine($"{name}: {aStar.Moves.Count} zetten | " +
-                          $"BFS {bfs.ExploredStates:N0} toestanden, {bfs.Elapsed.TotalMilliseconds:N1} ms | " +
-                          $"A* {aStar.ExploredStates:N0} toestanden, {aStar.Elapsed.TotalMilliseconds:N1} ms");
+        var variants = new ISolver[]
+        {
+            new AStarSolver(new ColumnDistanceHeuristic()),
+            new AStarSolver(new WallDistanceHeuristic())
+        };
 
-        Assert.Equal(SolverOutcome.Solved, aStar.Outcome);
-        Assert.Equal(bfs.Moves.Count, aStar.Moves.Count);
-        foreach (var move in aStar.Moves)
-            Assert.NotEqual(MoveResult.Blocked, world.TryMove(move));
-        Assert.True(world.IsWon);
+        foreach (var solver in variants)
+        {
+            var world = WorldParser.Parse(definition);
+            var result = solver.Solve(world, Limits);
+            _output.WriteLine($"    {solver.Name}: {result.ExploredStates:N0} toestanden, {result.Elapsed.TotalMilliseconds:N1} ms");
+
+            Assert.Equal(SolverOutcome.Solved, result.Outcome);
+            Assert.Equal(bfs.Moves.Count, result.Moves.Count);
+            foreach (var move in result.Moves)
+                Assert.NotEqual(MoveResult.Blocked, world.TryMove(move));
+            Assert.True(world.IsWon);
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Schuiven.Game.Model;
+using Schuiven.Solving.Heuristics;
 
 namespace Schuiven.Solving.Tests;
 
@@ -141,7 +142,12 @@ public class BfsSolverTests : SolverContractTests
     protected override ISolver Solver { get; } = new BfsSolver();
 }
 
-public class AStarSolverTests : SolverContractTests
+public class AStarColumnDistanceTests : SolverContractTests
 {
-    protected override ISolver Solver { get; } = new AStarSolver();
+    protected override ISolver Solver { get; } = new AStarSolver(new ColumnDistanceHeuristic());
+}
+
+public class AStarWallDistanceTests : SolverContractTests
+{
+    protected override ISolver Solver { get; } = new AStarSolver(new WallDistanceHeuristic());
 }
