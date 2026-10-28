@@ -22,7 +22,7 @@ public partial class App : Application
             new FileWorldRepository(Path.Combine(AppContext.BaseDirectory, "Levels", "worlds.json")));
 
         // Every solver in this list appears in the window; a new solver only needs adding here
-        var solvers = new ISolver[] { new BfsSolver() };
+        var solvers = new ISolver[] { new BfsSolver(), new AStarSolver() };
 
         var cubeMesh = (MeshGeometry3D)FindResource("CubeMesh");
         var themes = WorldThemes.FromResources(this);
