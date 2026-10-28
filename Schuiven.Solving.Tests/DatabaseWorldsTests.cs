@@ -66,7 +66,6 @@ public class DatabaseWorldsTests
         Assert.True(world.IsWon);
     }
 
-    // A* must find a solution exactly as short as BFS: the heuristic never overestimates
     [Theory]
     [MemberData(nameof(WorldNames))]
     public void AStar_FindsAsShortASolutionAsBfs(string name)

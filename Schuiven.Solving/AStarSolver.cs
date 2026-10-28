@@ -1,18 +1,22 @@
 ﻿using System.Diagnostics;
 using Schuiven.Game.Model;
+using Schuiven.Solving.Heuristics;
 
 namespace Schuiven.Solving;
 
 // A* over the state graph. Every move still costs 1, but the frontier is ordered by
-// f = g + h: the moves so far plus an estimate of the moves still needed.
-// h = the number of columns between the player and the goal column. A move changes the column
-// by at most 1, so h never overestimates: the first goal taken from the frontier is a shortest solution.
+// f = g + h: the moves so far plus an estimate h of the moves still needed (the heuristic).
+// As long as h never overestimates, the first goal taken from the frontier is a shortest solution.
 public sealed class AStarSolver : ISolver
 {
     private static readonly Direction[] Directions =
         { Direction.Up, Direction.Down, Direction.Left, Direction.Right };
 
-    public string Name => "A* (afstand tot de doelkolom)";
+    private readonly IHeuristic _heuristic;
+
+    public AStarSolver(IHeuristic heuristic) => _heuristic = heuristic;
+
+    public string Name => $"A* ({_heuristic.Name})";
 
     public SolverResult Solve(World world, SolverLimits limits, CancellationToken cancellationToken = default)
     {
@@ -22,6 +26,7 @@ public sealed class AStarSolver : ISolver
         var stopwatch = Stopwatch.StartNew();
         var grid = new SolverGrid(world);
         var start = grid.Start;
+        var heuristic = _heuristic.For(grid);
 
         // Per reached state: the cheapest known number of moves, where it came from and with which move
         var best = new Dictionary<SolverState, (int Cost, SolverState Previous, Direction Move)>
@@ -32,7 +37,7 @@ public sealed class AStarSolver : ISolver
 
         // Lowest f first; on equal f the state with more moves first (it is closer to the goal)
         var frontier = new PriorityQueue<SolverState, (int F, int NegativeG)>();
-        frontier.Enqueue(start, (Heuristic(grid, start), 0));
+        frontier.Enqueue(start, (heuristic(start), 0));
         int explored = 0;
 
         while (frontier.TryDequeue(out var state, out _))
@@ -63,16 +68,12 @@ public sealed class AStarSolver : ISolver
                     continue;
 
                 best[next] = (cost, state, direction);
-                frontier.Enqueue(next, (cost + Heuristic(grid, next), -cost));
+                frontier.Enqueue(next, (cost + heuristic(next), -cost));
             }
         }
 
         return new SolverResult(SolverOutcome.NoSolution, [], explored, stopwatch.Elapsed);
     }
-
-    // Columns still to go: never more than the moves still needed
-    private static int Heuristic(SolverGrid grid, SolverState state) =>
-        grid.Columns - 1 - state.Player % grid.Columns;
 
     private static List<Direction> BuildPath(
         Dictionary<SolverState, (int Cost, SolverState Previous, Direction Move)> best,

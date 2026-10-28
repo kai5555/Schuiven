@@ -35,6 +35,10 @@ public sealed class SolverGrid
 
     public bool IsGoal(SolverState state) => state.Player % Columns == Columns - 1;
 
+    public int CellCount => Rows * Columns;
+
+    public bool IsWall(int cell) => _walls[cell];
+
     // The neighbouring cell in a direction, or -1 when that is off the grid
     public int Neighbour(int cell, Direction direction)
     {
