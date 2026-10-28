@@ -65,4 +65,25 @@ public class DatabaseWorldsTests
             Assert.NotEqual(MoveResult.Blocked, world.TryMove(move));
         Assert.True(world.IsWon);
     }
+
+    // A* must find a solution exactly as short as BFS: the heuristic never overestimates
+    [Theory]
+    [MemberData(nameof(WorldNames))]
+    public void AStar_FindsAsShortASolutionAsBfs(string name)
+    {
+        var definition = LoadWorlds().Single(w => w.Name == name);
+        var bfs = new BfsSolver().Solve(WorldParser.Parse(definition), Limits);
+        var world = WorldParser.Parse(definition);
+        var aStar = new AStarSolver().Solve(world, Limits);
+
+        _output.WriteLine($"{name}: {aStar.Moves.Count} zetten | " +
+                          $"BFS {bfs.ExploredStates:N0} toestanden, {bfs.Elapsed.TotalMilliseconds:N1} ms | " +
+                          $"A* {aStar.ExploredStates:N0} toestanden, {aStar.Elapsed.TotalMilliseconds:N1} ms");
+
+        Assert.Equal(SolverOutcome.Solved, aStar.Outcome);
+        Assert.Equal(bfs.Moves.Count, aStar.Moves.Count);
+        foreach (var move in aStar.Moves)
+            Assert.NotEqual(MoveResult.Blocked, world.TryMove(move));
+        Assert.True(world.IsWon);
+    }
 }
