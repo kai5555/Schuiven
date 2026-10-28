@@ -2,9 +2,10 @@
 
 namespace Schuiven.Solving.Tests;
 
-public class BfsSolverTests
+// The cases every solver must pass; each subclass below runs them for one solver
+public abstract class SolverContractTests
 {
-    private readonly BfsSolver _solver = new();
+    protected abstract ISolver Solver { get; }
 
     // Plays the found moves on the real game: none may be refused, and the world must be won
     private static List<MoveResult> ReplayAndAssertWon(World world, IReadOnlyList<Direction> moves)
@@ -25,7 +26,7 @@ public class BfsSolverTests
     {
         var world = TestWorlds.FromRows("P"); // one column: the start is the goal
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.Solved, result.Outcome);
         Assert.Empty(result.Moves);
@@ -36,7 +37,7 @@ public class BfsSolverTests
     {
         var world = TestWorlds.FromRows("P...");
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.Solved, result.Outcome);
         Assert.Equal(new[] { Direction.Right, Direction.Right, Direction.Right }, result.Moves);
@@ -51,7 +52,7 @@ public class BfsSolverTests
             "P#.",
             "...");
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.Solved, result.Outcome);
         Assert.Equal(3, result.Moves.Count); // down, right, right
@@ -66,7 +67,7 @@ public class BfsSolverTests
             "PB..",
             "##..");
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.Solved, result.Outcome);
         Assert.Equal(4, result.Moves.Count);
@@ -81,7 +82,7 @@ public class BfsSolverTests
             "PBB.",
             "....");
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.Solved, result.Outcome);
         Assert.Equal(4, result.Moves.Count); // down, then three times right
@@ -93,7 +94,7 @@ public class BfsSolverTests
     {
         var world = TestWorlds.FromRows("P#.");
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.NoSolution, result.Outcome);
         Assert.Empty(result.Moves);
@@ -105,7 +106,7 @@ public class BfsSolverTests
         // After one push the box sits in the goal column, and it cannot be pushed off the grid
         var world = TestWorlds.FromRows("PB.");
 
-        var result = _solver.Solve(world, SolverLimits.Default);
+        var result = Solver.Solve(world, SolverLimits.Default);
 
         Assert.Equal(SolverOutcome.NoSolution, result.Outcome);
     }
@@ -116,7 +117,7 @@ public class BfsSolverTests
         var world = TestWorlds.FromRows("P....");
         var limits = new SolverLimits(MaxStates: 1, MaxTime: TimeSpan.FromSeconds(10));
 
-        var result = _solver.Solve(world, limits);
+        var result = Solver.Solve(world, limits);
 
         Assert.Equal(SolverOutcome.LimitReached, result.Outcome);
         Assert.Empty(result.Moves);
@@ -129,8 +130,18 @@ public class BfsSolverTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        var result = _solver.Solve(world, SolverLimits.Default, cancellation.Token);
+        var result = Solver.Solve(world, SolverLimits.Default, cancellation.Token);
 
         Assert.Equal(SolverOutcome.Cancelled, result.Outcome);
     }
+}
+
+public class BfsSolverTests : SolverContractTests
+{
+    protected override ISolver Solver { get; } = new BfsSolver();
+}
+
+public class AStarSolverTests : SolverContractTests
+{
+    protected override ISolver Solver { get; } = new AStarSolver();
 }
