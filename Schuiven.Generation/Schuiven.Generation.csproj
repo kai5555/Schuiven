@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
+    <ProjectReference Include="..\Schuiven.Solving\Schuiven.Solving.csproj" />
+  </ItemGroup>
+
+</Project>
