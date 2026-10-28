@@ -1,11 +1,12 @@
-﻿using System.IO;
-using System.Windows;
-using System.Windows.Media.Media3D;
-using DotNetEnv;
+﻿using DotNetEnv;
 using Project2.ViewModels;
 using Schuiven.Data;
 using Schuiven.Solving;
+using Schuiven.Solving.Heuristics;
 using Schuiven.Wpf.Rendering;
+using System.IO;
+using System.Windows;
+using System.Windows.Media.Media3D;
 
 namespace Project2;
 
@@ -22,7 +23,12 @@ public partial class App : Application
             new FileWorldRepository(Path.Combine(AppContext.BaseDirectory, "Levels", "worlds.json")));
 
         // Every solver in this list appears in the window; a new solver only needs adding here
-        var solvers = new ISolver[] { new BfsSolver(), new AStarSolver() };
+        var solvers = new ISolver[]
+        {
+            new BfsSolver(),
+            new AStarSolver(new ColumnDistanceHeuristic()),
+            new AStarSolver(new WallDistanceHeuristic())
+        };
 
         var cubeMesh = (MeshGeometry3D)FindResource("CubeMesh");
         var themes = WorldThemes.FromResources(this);
