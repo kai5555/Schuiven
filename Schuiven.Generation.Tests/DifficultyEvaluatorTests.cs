@@ -1,0 +1,95 @@
+﻿using Schuiven.Game.Model;
+using Schuiven.Solving;
+using Schuiven.Solving.Heuristics;
+
+namespace Schuiven.Generation.Tests;
+
+public class DifficultyEvaluatorTests
+{
+    private static readonly SolverLimits Limits = new(200_000, TimeSpan.FromSeconds(2));
+
+    // A stand-in solver with a known answer, so the score can be checked exactly
+    private sealed class FixedSolver(SolverOutcome outcome, IReadOnlyList<Direction> moves, int explored) : ISolver
+    {
+        public string Name => "vast resultaat";
+        public SolverResult Solve(World world, SolverLimits limits, CancellationToken cancellationToken = default) =>
+            new(outcome, moves, explored, TimeSpan.Zero);
+    }
+
+    private static DifficultyEvaluator RealEvaluator() =>
+        new(new AStarSolver(new WallDistanceHeuristic()), Limits, new EvaluationWeights());
+
+    [Fact]
+    public void Score_IsWeightedSumOfMovesPushesAndSearch()
+    {
+        // Known solution: right (push), right (push), down, right = 4 moves, 2 pushes; 100 states
+        var candidate = Candidate.Parse(
+            "PB..",
+            "##..");
+        var moves = new[] { Direction.Right, Direction.Right, Direction.Down, Direction.Right };
+        var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 100),
+                                                Limits, new EvaluationWeights());
+
+        var evaluation = evaluator.Evaluate(candidate);
+
+        Assert.Equal(4, evaluation.Moves);
+        Assert.Equal(2, evaluation.Pushes);
+        Assert.Equal(30, evaluation.Score, 6); // 1 x 4 + 3 x 2 + 10 x log10(100)
+    }
+
+    [Fact]
+    public void Weights_ChangeTheScore()
+    {
+        var candidate = Candidate.Parse(
+            "PB..",
+            "##..");
+        var moves = new[] { Direction.Right, Direction.Right, Direction.Down, Direction.Right };
+        var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 100),
+                                                Limits, new EvaluationWeights(Moves: 0, Pushes: 1, Search: 0));
+
+        Assert.Equal(2, evaluator.Evaluate(candidate).Score, 6); // only the pushes count
+    }
+
+    [Fact]
+    public void OpenRow_HasExpectedScore()
+    {
+        // A* walks straight to the goal: 3 moves, 0 pushes, 4 states (start + 3)
+        var evaluation = RealEvaluator().Evaluate(Candidate.Parse("P..."));
+
+        Assert.Equal(3, evaluation.Moves);
+        Assert.Equal(0, evaluation.Pushes);
+        Assert.Equal(4, evaluation.ExploredStates);
+        Assert.Equal(9.02, evaluation.Score, 2); // 3 + 0 + 10 x log10(4)
+    }
+
+    [Fact]
+    public void UnsolvableWorld_ScoresZero()
+    {
+        var evaluation = RealEvaluator().Evaluate(Candidate.Parse("P#."));
+
+        Assert.False(evaluation.IsSolvable);
+        Assert.Equal(0, evaluation.Score);
+    }
+
+    [Fact]
+    public void LimitReached_ScoresZero()
+    {
+        var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.LimitReached, [], 200_000),
+                                                Limits, new EvaluationWeights());
+
+        Assert.Equal(0, evaluator.Evaluate(Candidate.Parse("P...")).Score);
+    }
+
+    [Fact]
+    public void WorldThatNeedsPushes_ScoresHigherThanOpenWorld()
+    {
+        var open = RealEvaluator().Evaluate(Candidate.Parse(
+            "P...",
+            "...."));
+        var pushes = RealEvaluator().Evaluate(Candidate.Parse(
+            "PB..",
+            "##.."));
+
+        Assert.True(pushes.Score > open.Score);
+    }
+}
