@@ -13,6 +13,9 @@ public class DatabaseWorldsTests
 {
     private static readonly SolverLimits Limits = new(5_000_000, TimeSpan.FromSeconds(60));
 
+    // Worlds in the database that are meant to be unsolvable: every solver must prove it
+    private static readonly string[] UnsolvableWorlds = { "Onoplosbaar" };
+
     // One document of the export: "_id" holds the name of the world
     private sealed record DatabaseWorld(
         [property: JsonPropertyName("_id")] string Name,
@@ -35,12 +38,21 @@ public class DatabaseWorldsTests
             .ToList();
     }
 
-    // One test case per world, so Test Explorer shows exactly which world fails
+    // One test case per solvable world, so Test Explorer shows exactly which world fails
     public static TheoryData<string> WorldNames()
     {
         var data = new TheoryData<string>();
         foreach (var world in LoadWorlds())
-            data.Add(world.Name);
+            if (!UnsolvableWorlds.Contains(world.Name))
+                data.Add(world.Name);
+        return data;
+    }
+
+    public static TheoryData<string> UnsolvableWorldNames()
+    {
+        var data = new TheoryData<string>();
+        foreach (var name in UnsolvableWorlds)
+            data.Add(name);
         return data;
     }
 
@@ -48,6 +60,38 @@ public class DatabaseWorldsTests
     public void Export_ContainsWorlds()
     {
         Assert.NotEmpty(LoadWorlds());
+    }
+
+    // Guards against a typo in UnsolvableWorlds or a world that disappeared from the database
+    [Fact]
+    public void Export_ContainsTheUnsolvableWorlds()
+    {
+        foreach (var name in UnsolvableWorlds)
+            Assert.Contains(LoadWorlds(), w => w.Name == name);
+    }
+
+    // The solver must not only solve worlds, but also recognise one that cannot be solved
+    [Theory]
+    [MemberData(nameof(UnsolvableWorldNames))]
+    public void AllSolvers_RecogniseUnsolvableDatabaseWorld(string name)
+    {
+        var definition = LoadWorlds().Single(w => w.Name == name);
+        var solvers = new ISolver[]
+        {
+            new BfsSolver(),
+            new AStarSolver(new ColumnDistanceHeuristic()),
+            new AStarSolver(new WallDistanceHeuristic())
+        };
+
+        foreach (var solver in solvers)
+        {
+            var result = solver.Solve(WorldParser.Parse(definition), Limits);
+            _output.WriteLine($"{name} | {solver.Name}: {result.Outcome}, " +
+                              $"{result.ExploredStates:N0} toestanden, {result.Elapsed.TotalMilliseconds:N1} ms");
+
+            Assert.Equal(SolverOutcome.NoSolution, result.Outcome);
+            Assert.Empty(result.Moves);
+        }
     }
 
     [Theory]
