@@ -74,4 +74,29 @@ public class HillClimbingGeneratorTests
 
         Assert.Null(Create().Generate(cancellationToken: cancellation.Token));
     }
+
+    [Fact]
+    public void Factory_UsesTheChosenSettings()
+    {
+        var evaluator = new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()),
+                                                new SolverLimits(50_000, TimeSpan.FromSeconds(2)),
+                                                new EvaluationWeights());
+        var factory = new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluator);
+        var parameters = factory.CreateParameters();
+        parameters.Single(p => p.Key == "restarts").Value = 5;
+
+        var generator = factory.Create(parameters);
+
+        Assert.Contains("5 herstarts", generator.Description);
+    }
+
+    [Fact]
+    public void Parameter_StaysWithinItsLimits()
+    {
+        var parameter = new GeneratorParameter("x", "X", 10, 1, 200, "");
+
+        parameter.Value = 5000;
+
+        Assert.Equal(200, parameter.Value);
+    }
 }
