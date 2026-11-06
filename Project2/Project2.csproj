@@ -18,6 +18,7 @@
 		<ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
 		<ProjectReference Include="..\Schuiven.Solving\Schuiven.Solving.csproj" />
 		<ProjectReference Include="..\Schuiven.Wpf\Schuiven.Wpf.csproj" />
+		<ProjectReference Include="..\Schuiven.Generation\Schuiven.Generation.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

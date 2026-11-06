@@ -7,6 +7,7 @@ using Schuiven.Wpf.Rendering;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Media3D;
+using Schuiven.Generation;
 
 namespace Project2;
 
@@ -33,10 +34,24 @@ public partial class App : Application
         var cubeMesh = (MeshGeometry3D)FindResource("CubeMesh");
         var themes = WorldThemes.FromResources(this);
 
-        var viewModel = new SolverViewModel(loader, solvers,
+        var solverViewModel = new SolverViewModel(loader, solvers,
             new WorldRenderer(cubeMesh), new AnimatedPieces(cubeMesh), themes[0]);
-        new MainWindow { DataContext = viewModel }.Show();
 
-        await viewModel.LoadWorldsAsync();
+        // Judges every candidate: A* with the wall distance is fast enough for thousands of worlds
+        var evaluator = new DifficultyEvaluator(
+            new AStarSolver(new WallDistanceHeuristic()),
+            new SolverLimits(200_000, TimeSpan.FromSeconds(2)),
+            new EvaluationWeights());
+
+        // Every generator in this list appears in the dashboard; a new generator only needs adding here
+        var generators = new IGeneratorFactory[]
+        {
+            new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluator)
+        };
+
+        var mainViewModel = new MainViewModel(solverViewModel, new GeneratorViewModel(generators));
+        new MainWindow { DataContext = mainViewModel }.Show();
+
+        await solverViewModel.LoadWorldsAsync();
     }
 }

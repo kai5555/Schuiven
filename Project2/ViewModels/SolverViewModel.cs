@@ -237,6 +237,14 @@ public class SolverViewModel : ViewModelBase
         SelectedWorld = Worlds.FirstOrDefault();
     }
 
+    // A world from the generator: added to the list and shown, unless a search is running
+    public void ShowGeneratedWorld(WorldDefinition definition)
+    {
+        Worlds.Add(definition);
+        if (!IsSolving)
+            SelectedWorld = definition;
+    }
+
     // New world chosen: show it at its start, forget the previous solution
     private void ShowWorld()
     {
