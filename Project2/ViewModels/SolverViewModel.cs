@@ -158,6 +158,13 @@ public class SolverViewModel : ViewModelBase
         private set => SetProperty(ref _exploredText, value);
     }
 
+    private string _memoryText = "";
+    public string MemoryText
+    {
+        get => _memoryText;
+        private set => SetProperty(ref _memoryText, value);
+    }
+
     private string _movesText = "";
     public string MovesText
     {
@@ -296,7 +303,7 @@ public class SolverViewModel : ViewModelBase
         StopPlaying();
         _moves = [];
         StepIndex = 0;
-        ElapsedText = ExploredText = MovesText = "";
+        ElapsedText = ExploredText = MovesText = MemoryText = "";
 
         if (_selectedWorld is null)
         {
@@ -332,7 +339,7 @@ public class SolverViewModel : ViewModelBase
         var token = _cancellation.Token;
         IsSolving = true;
         ResultMessage = $"{solver.Name} is aan het zoeken...";
-        ElapsedText = ExploredText = MovesText = "";
+        ElapsedText = ExploredText = MovesText = MemoryText = "";
 
         try
         {
@@ -357,6 +364,7 @@ public class SolverViewModel : ViewModelBase
         _moves = result.Moves;
         ElapsedText = $"Rekentijd: {result.Elapsed.TotalMilliseconds:N0} ms";
         ExploredText = $"Bekeken toestanden: {result.ExploredStates:N0}";
+        MemoryText = $"Geheugen: {result.StoredStates:N0} toestanden bewaard, {result.AllocatedMegabytes:N1} MB toegewezen";
         MovesText = result.IsSolved ? $"Lengte van de oplossing: {_moves.Count} zetten" : "";
 
         ResultMessage = result.Outcome switch

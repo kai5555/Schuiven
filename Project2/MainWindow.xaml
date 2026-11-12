@@ -69,7 +69,9 @@
                 <TextBlock Text="{Binding ResultMessage}" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding ElapsedText}" Margin="0,4,0,0"/>
                 <TextBlock Text="{Binding ExploredText}"/>
-                <TextBlock Text="{Binding MovesText}"/>
+                <TextBlock Text="{Binding MemoryText}" TextWrapping="Wrap"
+                           ToolTip="Bewaard: toestanden die de solver in het geheugen houdt. Toegewezen: al het geheugen dat het zoeken aangevraagd heeft."/>
+                        <TextBlock Text="{Binding MovesText}"/>
 
                 <!-- 4. Playback -->
                 <TextBlock Text="4. Oplossing afspelen" FontWeight="Bold" Margin="0,16,0,4"/>

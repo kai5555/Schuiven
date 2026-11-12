@@ -118,7 +118,9 @@ public class DatabaseWorldsTests
     {
         var definition = LoadWorlds().Single(w => w.Name == name);
         var bfs = new BfsSolver().Solve(WorldParser.Parse(definition), Limits);
-        _output.WriteLine($"{name}: {bfs.Moves.Count} zetten | BFS {bfs.ExploredStates:N0} toestanden, {bfs.Elapsed.TotalMilliseconds:N1} ms");
+        _output.WriteLine($"{name}: {bfs.Moves.Count} zetten");
+        _output.WriteLine($"    BFS: {bfs.ExploredStates:N0} bekeken, {bfs.StoredStates:N0} bewaard, " +
+                          $"{bfs.AllocatedMegabytes:N1} MB, {bfs.Elapsed.TotalMilliseconds:N1} ms");
 
         var variants = new ISolver[]
         {
@@ -130,7 +132,8 @@ public class DatabaseWorldsTests
         {
             var world = WorldParser.Parse(definition);
             var result = solver.Solve(world, Limits);
-            _output.WriteLine($"    {solver.Name}: {result.ExploredStates:N0} toestanden, {result.Elapsed.TotalMilliseconds:N1} ms");
+            _output.WriteLine($"    {solver.Name}: {result.ExploredStates:N0} bekeken, {result.StoredStates:N0} bewaard, " +
+                  $"{result.AllocatedMegabytes:N1} MB, {result.Elapsed.TotalMilliseconds:N1} ms");
 
             Assert.Equal(SolverOutcome.Solved, result.Outcome);
             Assert.Equal(bfs.Moves.Count, result.Moves.Count);

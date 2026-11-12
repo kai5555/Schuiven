@@ -135,6 +135,22 @@ public abstract class SolverContractTests
 
         Assert.Equal(SolverOutcome.Cancelled, result.Outcome);
     }
+
+    // Every state that was explored is also stored (visited set), so StoredStates can never be smaller
+    [Fact]
+    public void Result_ReportsStoredStatesAndMemory()
+    {
+        var world = TestWorlds.FromRows(
+            "P.B.",
+            "..#.",
+            "....");
+
+        var result = Solver.Solve(world, SolverLimits.Default);
+
+        Assert.Equal(SolverOutcome.Solved, result.Outcome);
+        Assert.True(result.StoredStates >= result.ExploredStates);
+        Assert.True(result.AllocatedBytes > 0);
+    }
 }
 
 public class BfsSolverTests : SolverContractTests
