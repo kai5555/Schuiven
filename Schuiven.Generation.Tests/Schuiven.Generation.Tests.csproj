@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Schuiven.Data\Schuiven.Data.csproj" />
     <ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
     <ProjectReference Include="..\Schuiven.Generation\Schuiven.Generation.csproj" />
     <ProjectReference Include="..\Schuiven.Solving\Schuiven.Solving.csproj" />

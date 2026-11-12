@@ -262,19 +262,38 @@ public class SolverViewModel : ViewModelBase
         try
         {
             var worlds = await new FileWorldRepository(path).GetWorldsAsync();
+
+            // Valid JSON is not enough: every world needs a map that fits its size
+            if (worlds.Count == 0 || worlds.Any(w => !IsValid(w)))
+            {
+                StatusMessage = $"{System.IO.Path.GetFileName(path)} bevat geen geldige werelden. " +
+                                "Kies een bestand dat je in het tabblad Generator bewaard hebt.";
+                return;
+            }
+
             foreach (var world in worlds)
                 Worlds.Add(world);
 
             StatusMessage = $"{worlds.Count} wereld(en) geladen uit {System.IO.Path.GetFileName(path)}.";
-            if (worlds.Count > 0 && !IsSolving)
+            if (!IsSolving)
                 SelectedWorld = worlds[0];
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            StatusMessage = $"{System.IO.Path.GetFileName(path)} is geen geldig wereldenbestand.";
         }
         catch (Exception ex)
         {
-            // A wrong or damaged file must never crash the app
+            // Anything else (file locked, no access, ...) must never crash the app either
             StatusMessage = $"Laden mislukt: {ex.Message}";
         }
     }
+
+    private static bool IsValid(WorldDefinition world) =>
+    !string.IsNullOrWhiteSpace(world.Name)
+    && world.Length > 0 && world.Width > 0
+    && world.Map is not null
+    && world.Map.Length == world.Length * world.Width;
 
     // New world chosen: show it at its start, forget the previous solution
     private void ShowWorld()
