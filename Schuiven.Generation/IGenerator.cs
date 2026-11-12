@@ -3,10 +3,11 @@
 // What a running generator reports now and then, for the dashboard
 public sealed record GeneratorProgress(
     int Iteration,        // candidates evaluated so far
-    int Restart,          // which run (restart) it is in
+    int Restart,          // which run (restart) it is in; 0 for generators without restarts
     double CurrentScore,
     double BestScore,
-    TimeSpan Elapsed);
+    TimeSpan Elapsed,
+    string? Detail = null); // extra information of one algorithm, such as the temperature
 
 // A world found by a generator, with what the overview needs to show
 public sealed record GeneratedWorld(
