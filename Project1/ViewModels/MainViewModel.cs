@@ -7,6 +7,7 @@ using Schuiven.Wpf.Rendering;
 using Schuiven.Data;
 using Schuiven.Game.Model;
 using Schuiven.Game.Worlds;
+using Schuiven.Wpf.Services;
 
 namespace Project1.ViewModels;
 
@@ -31,6 +32,8 @@ public class MainViewModel : ViewModelBase
     public bool IsOffline => _worldSource != WorldSource.Online && !_isLoading;
 
     public ICommand ReconnectCommand { get; }
+    private readonly IFileDialogService _dialogs;
+    public ICommand LoadFromFileCommand { get; }
 
     // ---------- Game ----------
 
@@ -340,7 +343,7 @@ public class MainViewModel : ViewModelBase
     // ---------- Constructor ----------
 
     public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, AnimatedPieces pieces,
-                         IReadOnlyList<WorldTheme> themes)
+                         IReadOnlyList<WorldTheme> themes, IFileDialogService dialogs)
     {
         if (themes.Count == 0)
             throw new ArgumentException("At least one theme is needed.", nameof(themes));
@@ -350,6 +353,7 @@ public class MainViewModel : ViewModelBase
         _pieces = pieces;
         Themes = themes;
         _selectedTheme = themes[0];
+        _dialogs = dialogs;
 
         Lights.Children.Add(_ambientLight);
         Lights.Children.Add(_directionalLight);
@@ -376,6 +380,7 @@ public class MainViewModel : ViewModelBase
         RestartCommand = new RelayCommand(Restart, () => _session is not null);
         NextWorldCommand = new RelayCommand(GoToNextWorld, () => _session is { CanGoToNextWorld: true });
         ReconnectCommand = new RelayCommand(async () => await ReconnectAsync(), () => IsOffline);
+        LoadFromFileCommand = new RelayCommand(async () => await LoadFromFileAsync());
     }
 
     // ---------- Loading ----------
@@ -441,6 +446,46 @@ public class MainViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(IsOffline));
         CommandManager.InvalidateRequerySuggested(); // buttons re-check CanExecute
+    }
+
+    // Adds worlds from a file (e.g. generated in Project2) after the current ones and starts the first of them
+    private async Task LoadFromFileAsync()
+    {
+        var path = _dialogs.AskOpenPath();
+        if (path is null)
+            return; // cancelled
+
+        var fileName = System.IO.Path.GetFileName(path);
+        try
+        {
+            var loaded = await new FileWorldRepository(path).GetWorldsAsync();
+            if (loaded.Count == 0 || loaded.Any(w => !w.IsValid()))
+            {
+                StatusMessage = $"{fileName} bevat geen geldige werelden. " +
+                                "Kies een bestand dat je in Project2 (tabblad Generator) bewaard hebt.";
+                return;
+            }
+
+            int firstNew = Worlds.Count;
+            foreach (var world in loaded)
+                Worlds.Add(world);
+
+            // A session plays a fixed list, so start a new one over all worlds and jump to the first new one
+            _session = new GameSession(Worlds.ToList());
+            _session.GoToWorld(firstNew);
+            RefreshWorld();
+
+            StatusMessage = $"{loaded.Count} wereld(en) geladen uit {fileName}. Je speelt nu \"{loaded[0].Name}\".";
+            CommandManager.InvalidateRequerySuggested(); // the move buttons may have been disabled without worlds
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            StatusMessage = $"{fileName} is geen geldig wereldenbestand.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Laden mislukt: {ex.Message}";
+        }
     }
 
     // ---------- Game actions ----------

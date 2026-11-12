@@ -1,10 +1,11 @@
-﻿using System.IO;
-using System.Windows;
-using System.Windows.Media.Media3D;
-using DotNetEnv;
-using Schuiven.Wpf.Rendering;
+﻿using DotNetEnv;
 using Project1.ViewModels;
 using Schuiven.Data;
+using Schuiven.Wpf.Rendering;
+using Schuiven.Wpf.Services;
+using System.IO;
+using System.Windows;
+using System.Windows.Media.Media3D;
 
 namespace Project1;
 
@@ -27,7 +28,8 @@ public partial class App : Application
 
         var themes = WorldThemes.FromResources(this);
 
-        var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, pieces, themes);
+        var viewModel = new MainViewModel(new WorldLoader(online, local), renderer, pieces, themes,
+                                          new FileDialogService());
         new MainWindow { DataContext = viewModel }.Show();
 
         await viewModel.LoadWorldsAsync();
