@@ -117,6 +117,12 @@ public class GeneratorViewModel : ViewModelBase
         get => _elapsedText;
         private set => SetProperty(ref _elapsedText, value);
     }
+    private string _detailText = "";
+    public string DetailText
+    {
+        get => _detailText;
+        private set => SetProperty(ref _detailText, value);
+    }
 
     // ---------- Found worlds ----------
 
@@ -184,7 +190,8 @@ public class GeneratorViewModel : ViewModelBase
     private void ShowProgress(GeneratorProgress report)
     {
         IterationText = $"Beoordeelde werelden: {report.Iteration:N0}";
-        RestartText = $"Herstart: {report.Restart}";
+        RestartText = report.Restart > 0 ? $"Herstart: {report.Restart}" : "";
+        DetailText = report.Detail ?? "";
         CurrentScoreText = $"Huidige score: {report.CurrentScore:0.0}";
         BestScoreText = $"Beste score: {report.BestScore:0.0}";
         ElapsedText = $"Verstreken tijd: {report.Elapsed:mm\\:ss}";

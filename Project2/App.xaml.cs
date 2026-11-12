@@ -45,7 +45,8 @@ public partial class App : Application
         // Every generator in this list appears in the dashboard; a new generator only needs adding here
         var generators = new IGeneratorFactory[]
         {
-            new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluationSolver, evaluationLimits)
+            new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluationSolver, evaluationLimits),
+            new SimulatedAnnealingFactory(new ChangeOneCellNeighbourhood(), evaluationSolver, evaluationLimits)
         };
 
         var mainViewModel = new MainViewModel(solverViewModel, new GeneratorViewModel(generators));

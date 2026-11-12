@@ -142,6 +142,7 @@
                         <TextBlock Text="{Binding CurrentScoreText}"/>
                         <TextBlock Text="{Binding BestScoreText}"/>
                         <TextBlock Text="{Binding ElapsedText}"/>
+                        <TextBlock Text="{Binding DetailText}"/>
                         <TextBlock Text="Score = de som van elke meetwaarde × haar gewicht (zie de gewichten bij de instellingen). Gewicht 0 = telt niet mee."
                                     TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,8,0,0"/>
                     </StackPanel>
