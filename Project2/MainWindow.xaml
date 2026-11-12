@@ -99,26 +99,25 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: choose, set up, start and follow a generator -->
+                <!-- Left: choose and set up a generator, then start a run -->
                 <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,16,0">
                         <TextBlock Text="1. Kies een generator" FontWeight="Bold"/>
                         <ComboBox ItemsSource="{Binding Factories}" DisplayMemberPath="Name"
-                                  SelectedItem="{Binding SelectedFactory}" IsEnabled="{Binding IsIdle}"
-                                  Margin="0,4,0,0"/>
+                                  SelectedItem="{Binding SelectedFactory}" Margin="0,4,0,0"/>
 
                         <TextBlock Text="2. Instellingen" FontWeight="Bold" Margin="0,16,0,0"/>
-                        <TextBlock Text="Houd de muis boven een instelling voor uitleg."
-                                   FontSize="11" Foreground="Gray"/>
-                        <!-- Shows the settings of whichever generator is chosen -->
-                        <ItemsControl ItemsSource="{Binding Parameters}" IsEnabled="{Binding IsIdle}">
+                        <TextBlock Text="Houd de muis boven een instelling voor uitleg. Een lopende generator houdt de instellingen waarmee hij gestart is."
+                                   TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
+                        <ItemsControl ItemsSource="{Binding Parameters}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,8,0,0" ToolTip="{Binding Description}">
                                         <TextBlock Text="{Binding Label}"/>
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Value}"
-                                                       Width="40" TextAlignment="Right"/>
+                                            <TextBox DockPanel.Dock="Right" Text="{Binding Value}"
+                                                     Width="50" TextAlignment="Right" Margin="4,0,0,0"
+                                                     ToolTip="Typ een waarde of gebruik de schuifbalk"/>
                                             <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
                                                     Value="{Binding Value}" IsSnapToTickEnabled="True"
                                                     TickFrequency="1"/>
@@ -128,36 +127,57 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button Content="Start" Command="{Binding StartCommand}" Padding="12,2"/>
-                            <Button Content="Stop" Command="{Binding StopCommand}" Padding="12,2" Margin="8,0,0,0"/>
-                        </StackPanel>
-                        <TextBlock Text="Stop bewaart de beste wereld die tot dan gevonden is."
+                        <Button Content="Start generator" Command="{Binding StartCommand}"
+                                HorizontalAlignment="Left" Padding="12,2" Margin="0,12,0,0"/>
+                        <TextBlock Text="Elke klik start een nieuwe generator; ze lopen tegelijk."
                                    TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
-
-                        <TextBlock Text="3. Vooruitgang" FontWeight="Bold" Margin="0,16,0,4"/>
-                        <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding IterationText}" Margin="0,4,0,0"/>
-                        <TextBlock Text="{Binding RestartText}"/>
-                        <TextBlock Text="{Binding CurrentScoreText}"/>
-                        <TextBlock Text="{Binding BestScoreText}"/>
-                        <TextBlock Text="{Binding ElapsedText}"/>
-                        <TextBlock Text="{Binding DetailText}"/>
-                        <TextBlock Text="Score = de som van elke meetwaarde × haar gewicht (zie de gewichten bij de instellingen). Gewicht 0 = telt niet mee."
-                                    TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,8,0,0"/>
+                        <TextBlock Text="Score = de som van elke meetwaarde × haar gewicht. Gewicht 0 = telt niet mee."
+                                   TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,8,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Right: overview of the found worlds -->
+                <!-- Right: the runs on top, the found worlds below -->
                 <Grid Grid.Column="1">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="240"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="4. Gevonden werelden" FontWeight="Bold" Margin="0,0,0,4"/>
-                    <DataGrid Grid.Row="1" ItemsSource="{Binding FoundWorlds}" SelectedItem="{Binding SelectedWorld}"
+                    <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Content="Alles stoppen" Command="{Binding StopAllCommand}"
+                                Padding="12,2"/>
+                        <TextBlock Text="3. Generators en hun vooruitgang" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  BorderBrush="LightGray" BorderThickness="1">
+                        <ItemsControl ItemsSource="{Binding Runs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="LightGray" BorderThickness="0,0,0,1" Padding="8,6">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Stop" Command="{Binding StopCommand}"
+                                                    Padding="12,2" VerticalAlignment="Top"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding StatusText}"/>
+                                                <TextBlock Text="{Binding ProgressText}"/>
+                                                <TextBlock Text="{Binding ScoreText}"/>
+                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                                           FontSize="11" Foreground="Gray"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="2" Text="4. Gevonden werelden" FontWeight="Bold" Margin="0,12,0,4"/>
+                    <DataGrid Grid.Row="3" ItemsSource="{Binding FoundWorlds}" SelectedItem="{Binding SelectedWorld}"
                               AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Score" Binding="{Binding Evaluation.Score, StringFormat={}{0:0.0}}"/>
@@ -171,7 +191,7 @@
                             <DataGridTextColumn Header="Gevonden" Binding="{Binding FoundAt, StringFormat={}{0:HH:mm:ss}}"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,8,0,0">
                         <Button Content="Bekijk en speel af in de solver" Command="{Binding OpenInSolverCommand}"
                                 Padding="12,2"/>
                         <TextBlock Text="Opent de gekozen wereld in het tabblad Solver."
