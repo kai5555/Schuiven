@@ -74,6 +74,10 @@ public sealed class SimulatedAnnealingGenerator : IGenerator
             var neighbour = _neighbourhood.RandomNeighbour(current, random);
             var evaluation = Evaluate(neighbour);
             double delta = evaluation.Score - currentEvaluation.Score;
+            // A generated world must stay solvable: once the current world is solvable,
+            // an unsolvable neighbour is never accepted (otherwise SA can drift onto a plateau of zeros)
+            if (currentEvaluation.IsSolvable && !evaluation.IsSolvable)
+                continue;
 
             // Better is always accepted; worse with a chance that shrinks as the temperature drops
             if (random.NextDouble() < AcceptanceProbability(delta, temperature))

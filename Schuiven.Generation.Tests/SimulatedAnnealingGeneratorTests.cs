@@ -89,4 +89,24 @@ public class SimulatedAnnealingGeneratorTests
 
         Assert.Contains("temperatuur 5 → 5", generator.Description);
     }
+
+    [Fact]
+    public void Generate_OnceSolvable_CurrentWorldStaysSolvable()
+    {
+        // A very hot start would wander onto unsolvable worlds without the rule
+        var generator = new SimulatedAnnealingGenerator(
+            new SimulatedAnnealingSettings(Steps: 300, StartTemperature: 500, EndTemperature: 100,
+                                           Rows: 4, Columns: 6, Seed: 3),
+            new ChangeOneCellNeighbourhood(),
+            new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()),
+                                    new SolverLimits(50_000, TimeSpan.FromSeconds(2)),
+                                    new EvaluationWeights()));
+        var progress = new ListProgress();
+
+        generator.Generate(progress);
+
+        var firstSolvable = progress.Reports.FindIndex(r => r.CurrentScore > 0);
+        Assert.True(firstSolvable >= 0);
+        Assert.All(progress.Reports.Skip(firstSolvable), r => Assert.True(r.CurrentScore > 0));
+    }
 }
