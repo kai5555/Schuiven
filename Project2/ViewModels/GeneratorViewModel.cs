@@ -3,6 +3,8 @@ using System.Windows.Input;
 using Schuiven.Game.Worlds;
 using Schuiven.Generation;
 using Schuiven.Wpf.Mvvm;
+using Project2.Services;
+using Schuiven.Data;
 
 namespace Project2.ViewModels;
 
@@ -11,19 +13,25 @@ namespace Project2.ViewModels;
 public class GeneratorViewModel : ViewModelBase
 {
     private int _runCount;
+    private readonly IFileDialogService _dialogs;
 
-    public GeneratorViewModel(IReadOnlyList<IGeneratorFactory> factories)
+    public GeneratorViewModel(IReadOnlyList<IGeneratorFactory> factories, IFileDialogService dialogs)
     {
         if (factories.Count == 0)
             throw new ArgumentException("At least one generator is needed.", nameof(factories));
 
         Factories = factories;
+        _dialogs = dialogs;
         _selectedFactory = factories[0];
         _parameters = _selectedFactory.CreateParameters();
 
         StartCommand = new RelayCommand(async () => await StartAsync());
         StopAllCommand = new RelayCommand(StopAll, () => Runs.Any(r => r.IsRunning));
         OpenInSolverCommand = new RelayCommand(OpenInSolver, () => SelectedWorld is not null);
+        SaveSelectedCommand = new RelayCommand(async () => await SaveAsync(new[] { SelectedWorld! }),
+                                               () => SelectedWorld is not null);
+        SaveAllCommand = new RelayCommand(async () => await SaveAsync(FoundWorlds.ToList()),
+                                          () => FoundWorlds.Count > 0);
     }
 
     // Raised when the user wants to see and replay a found world in the solver tab
@@ -76,6 +84,15 @@ public class GeneratorViewModel : ViewModelBase
     }
 
     public ICommand OpenInSolverCommand { get; }
+    public ICommand SaveSelectedCommand { get; }
+    public ICommand SaveAllCommand { get; }
+
+    private string _saveStatus = "";
+    public string SaveStatus
+    {
+        get => _saveStatus;
+        private set => SetProperty(ref _saveStatus, value);
+    }
 
     // ---------- Actions ----------
 
@@ -90,6 +107,7 @@ public class GeneratorViewModel : ViewModelBase
         {
             FoundWorlds.Insert(0, result);
             SelectedWorld = result;
+            CommandManager.InvalidateRequerySuggested(); // "Bewaar alle werelden" can now be used
         }
     }
 
@@ -102,8 +120,30 @@ public class GeneratorViewModel : ViewModelBase
     private void OpenInSolver()
     {
         if (SelectedWorld is null) return;
-
-        var name = $"Gegenereerd {SelectedWorld.FoundAt:HH:mm:ss} (score {SelectedWorld.Evaluation.Score:0})";
-        OpenRequested?.Invoke(SelectedWorld.Candidate.ToDefinition(name));
+        OpenRequested?.Invoke(SelectedWorld.Candidate.ToDefinition(NameOf(SelectedWorld)));
     }
+
+    // Saves worlds in the format of worlds.json, so the solver tab (and the game) can load them again
+    private async Task SaveAsync(IReadOnlyList<GeneratedWorld> worlds)
+    {
+        var path = _dialogs.AskSavePath($"gegenereerde-werelden-{DateTime.Now:yyyyMMdd-HHmm}.json");
+        if (path is null)
+            return; // cancelled
+
+        try
+        {
+            var definitions = worlds
+                .Select((world, i) => world.Candidate.ToDefinition(NameOf(world), order: i + 1))
+                .ToList();
+            await new FileWorldRepository(path).SaveWorldsAsync(definitions);
+            SaveStatus = $"{definitions.Count} wereld(en) bewaard in {System.IO.Path.GetFileName(path)}.";
+        }
+        catch (Exception ex)
+        {
+            SaveStatus = $"Bewaren mislukt: {ex.Message}";
+        }
+    }
+
+    private static string NameOf(GeneratedWorld world) =>
+        $"Gegenereerd {world.FoundAt:HH:mm:ss} (score {world.Evaluation.Score:0})";
 }

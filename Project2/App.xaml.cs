@@ -8,6 +8,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using Schuiven.Generation;
+using Project2.Services;
 
 namespace Project2;
 
@@ -33,9 +34,10 @@ public partial class App : Application
 
         var cubeMesh = (MeshGeometry3D)FindResource("CubeMesh");
         var themes = WorldThemes.FromResources(this);
+        var dialogs = new FileDialogService();
 
         var solverViewModel = new SolverViewModel(loader, solvers,
-            new WorldRenderer(cubeMesh), new AnimatedPieces(cubeMesh), themes[0]);
+            new WorldRenderer(cubeMesh), new AnimatedPieces(cubeMesh), themes[0], dialogs);
 
         // Every generator judges candidates with this solver and limit:
         // A* with the wall distance is fast enough for thousands of worlds
@@ -49,7 +51,7 @@ public partial class App : Application
             new SimulatedAnnealingFactory(new ChangeOneCellNeighbourhood(), evaluationSolver, evaluationLimits)
         };
 
-        var mainViewModel = new MainViewModel(solverViewModel, new GeneratorViewModel(generators));
+        var mainViewModel = new MainViewModel(solverViewModel, new GeneratorViewModel(generators, dialogs));
         new MainWindow { DataContext = mainViewModel }.Show();
 
         await solverViewModel.LoadWorldsAsync();

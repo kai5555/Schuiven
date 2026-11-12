@@ -8,6 +8,7 @@ using Schuiven.Game.Worlds;
 using Schuiven.Solving;
 using Schuiven.Wpf.Mvvm;
 using Schuiven.Wpf.Rendering;
+using Project2.Services;
 
 namespace Project2.ViewModels;
 
@@ -22,13 +23,15 @@ public class SolverViewModel : ViewModelBase
     private readonly AnimatedPieces _pieces;
     private readonly WorldTheme _theme;
     private readonly DispatcherTimer _playTimer = new();
+    private readonly IFileDialogService _dialogs;
 
     private World? _world;                        // the world on screen, used to replay the moves
     private IReadOnlyList<Direction> _moves = []; // the solution found last
     private CancellationTokenSource? _cancellation;
 
     public SolverViewModel(WorldLoader worldLoader, IReadOnlyList<ISolver> solvers,
-                           WorldRenderer renderer, AnimatedPieces pieces, WorldTheme theme)
+                           WorldRenderer renderer, AnimatedPieces pieces, WorldTheme theme,
+                           IFileDialogService dialogs)
     {
         if (solvers.Count == 0)
             throw new ArgumentException("At least one solver is needed.", nameof(solvers));
@@ -39,6 +42,7 @@ public class SolverViewModel : ViewModelBase
         _renderer = renderer;
         _pieces = pieces;
         _theme = theme;
+        _dialogs = dialogs;
 
         SolveCommand = new RelayCommand(async () => await SolveAsync(), () => _world is not null && !IsSolving);
         StopCommand = new RelayCommand(() => _cancellation?.Cancel(), () => IsSolving);
@@ -49,6 +53,7 @@ public class SolverViewModel : ViewModelBase
                                            () => StepIndex > 0 && !IsSolving);
         ToStartCommand = new RelayCommand(() => { StopPlaying(); ShowStep(0); },
                                           () => StepIndex > 0 && !IsSolving);
+        LoadFromFileCommand = new RelayCommand(async () => await LoadFromFileAsync(), () => !IsSolving);
 
         _playTimer.Interval = TimeSpan.FromMilliseconds(_playDelay);
         _playTimer.Tick += (_, _) =>
@@ -243,6 +248,32 @@ public class SolverViewModel : ViewModelBase
         Worlds.Add(definition);
         if (!IsSolving)
             SelectedWorld = definition;
+    }
+
+    public ICommand LoadFromFileCommand { get; }
+
+    // Adds the worlds from a saved file (same format as worlds.json) to the list
+    private async Task LoadFromFileAsync()
+    {
+        var path = _dialogs.AskOpenPath();
+        if (path is null)
+            return; // cancelled
+
+        try
+        {
+            var worlds = await new FileWorldRepository(path).GetWorldsAsync();
+            foreach (var world in worlds)
+                Worlds.Add(world);
+
+            StatusMessage = $"{worlds.Count} wereld(en) geladen uit {System.IO.Path.GetFileName(path)}.";
+            if (worlds.Count > 0 && !IsSolving)
+                SelectedWorld = worlds[0];
+        }
+        catch (Exception ex)
+        {
+            // A wrong or damaged file must never crash the app
+            StatusMessage = $"Laden mislukt: {ex.Message}";
+        }
     }
 
     // New world chosen: show it at its start, forget the previous solution

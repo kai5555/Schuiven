@@ -40,8 +40,11 @@
                          Height="160" Margin="0,4,0,0"/>
                 <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
                            FontSize="11" Foreground="Gray" Margin="0,4,0,0"/>
+                <Button Content="Werelden laden uit bestand..." Command="{Binding LoadFromFileCommand}"
+                        HorizontalAlignment="Left" Padding="12,2" Margin="0,6,0,0"
+                        ToolTip="Laadt werelden die je in het tabblad Generator bewaard hebt"/>
 
-                <!-- 2. Solver and limit -->
+                        <!-- 2. Solver and limit -->
                 <TextBlock Text="2. Kies een solver en een grens" FontWeight="Bold" Margin="0,16,0,4"/>
                 <ComboBox ItemsSource="{Binding Solvers}" DisplayMemberPath="Name"
                           SelectedItem="{Binding SelectedSolver}" IsEnabled="{Binding IsIdle}"/>
@@ -191,11 +194,17 @@
                             <DataGridTextColumn Header="Gevonden" Binding="{Binding FoundAt, StringFormat={}{0:HH:mm:ss}}"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Content="Bekijk en speel af in de solver" Command="{Binding OpenInSolverCommand}"
-                                Padding="12,2"/>
-                        <TextBlock Text="Opent de gekozen wereld in het tabblad Solver."
-                                   VerticalAlignment="Center" Foreground="Gray" Margin="8,0,0,0"/>
+                    <StackPanel Grid.Row="4" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Bekijk en speel af in de solver" Command="{Binding OpenInSolverCommand}" Padding="12,2"/>
+                            <Button Content="Bewaar gekozen wereld..." Command="{Binding SaveSelectedCommand}"
+                                    Padding="12,2" Margin="8,0,0,0"/>
+                            <Button Content="Bewaar alle werelden..." Command="{Binding SaveAllCommand}"
+                                    Padding="12,2" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SaveStatus}" Foreground="Gray" Margin="0,4,0,0"/>
+                        <TextBlock Text="Bewaarde werelden laad je terug in het tabblad Solver; het bestand heeft hetzelfde formaat als de werelden van het spel."
+                                    TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
                     </StackPanel>
                 </Grid>
             </Grid>
