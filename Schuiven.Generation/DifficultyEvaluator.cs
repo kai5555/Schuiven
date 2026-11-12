@@ -12,7 +12,8 @@ public sealed record Evaluation(
     int Pushes,
     int ExploredStates,
     int DistinctBoxes = 0,  // how many different boxes the solution pushes at least once
-    int Detour = 0)         // moves beyond the shortest walk around the walls, ignoring boxes
+    int Detour = 0,         // moves beyond the shortest walk around the walls, ignoring boxes
+    int UnusedBoxes = 0)    // boxes in the world that the solution never pushes: clutter
 {
     public bool IsSolvable => Outcome == SolverOutcome.Solved;
 }
@@ -23,7 +24,8 @@ public sealed record EvaluationWeights(
     double Pushes = 3,
     double Search = 10,
     double DistinctBoxes = 0,
-    double Detour = 0);
+    double Detour = 0,
+    double UnusedBoxes = 0); // a penalty: subtracted from the score
 
 public interface IEvaluator
 {
@@ -54,7 +56,7 @@ public sealed class DifficultyEvaluator : IEvaluator
     public string Name =>
         $"score = {Weights.Moves:0.#} × zetten + {Weights.Pushes:0.#} × duwen + " +
         $"{Weights.Search:0.#} × log10(toestanden) + {Weights.DistinctBoxes:0.#} × verschillende dozen + " +
-        $"{Weights.Detour:0.#} × omweg";
+        $"{Weights.Detour:0.#} × omweg − {Weights.UnusedBoxes:0.#} × ongebruikte dozen";
 
     public Evaluation Evaluate(Candidate candidate, CancellationToken cancellationToken = default)
     {
@@ -83,15 +85,24 @@ public sealed class DifficultyEvaluator : IEvaluator
             }
         }
 
+        int unusedBoxes = world.Boxes.Count - pushedBoxes.Count;
+
         double score = Weights.Moves * result.Moves.Count
                      + Weights.Pushes * pushes
                      + Weights.Search * Math.Log10(Math.Max(1, result.ExploredStates))
                      + Weights.DistinctBoxes * pushedBoxes.Count
-                     + Weights.Detour * detour;
+                     + Weights.Detour * detour
+                     - Weights.UnusedBoxes * unusedBoxes;
+
+        // The penalty can push the score below 0, the score of an unsolvable world. A generator would then
+        // prefer an unsolvable world, so a solvable world always keeps a small positive score.
+        score = Math.Max(score, MinimumSolvableScore);
 
         return new Evaluation(score, result.Outcome, result.Moves.Count, pushes, result.ExploredStates,
-                              pushedBoxes.Count, detour);
+                              pushedBoxes.Count, detour, unusedBoxes);
     }
+
+    public const double MinimumSolvableScore = 0.1;
 
     private static int IndexOf(IReadOnlyList<Position> boxes, Position position)
     {

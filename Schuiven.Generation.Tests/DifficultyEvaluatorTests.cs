@@ -140,4 +140,34 @@ public class DifficultyEvaluatorTests
 
         Assert.Equal(new EvaluationWeights(), weights);
     }
+
+    // The box in the second row is never pushed: it counts as clutter
+    [Fact]
+    public void UnusedBoxes_AreCountedAndSubtracted()
+    {
+        var evaluator = new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()), Limits,
+                                                new EvaluationWeights(Moves: 1, Pushes: 0, Search: 0, UnusedBoxes: 1));
+
+        var evaluation = evaluator.Evaluate(Candidate.Parse(
+            "P...",
+            "..B."));
+
+        Assert.Equal(1, evaluation.UnusedBoxes);
+        Assert.Equal(3 - 1, evaluation.Score, precision: 6); // 3 moves, minus 1 unused box
+    }
+
+    // A heavy penalty must never make a solvable world score like an unsolvable one
+    [Fact]
+    public void Penalty_NeverDropsASolvableWorldToZero()
+    {
+        var evaluator = new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()), Limits,
+                                                new EvaluationWeights(Moves: 1, Pushes: 0, Search: 0, UnusedBoxes: 10));
+
+        var evaluation = evaluator.Evaluate(Candidate.Parse(
+            "P...",
+            "BB.."));
+
+        Assert.True(evaluation.IsSolvable);
+        Assert.Equal(DifficultyEvaluator.MinimumSolvableScore, evaluation.Score);
+    }
 }

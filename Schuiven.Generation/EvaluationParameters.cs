@@ -15,6 +15,8 @@ public static class EvaluationParameters
             "Punten per doos die de oplossing minstens één keer duwt."),
         new GeneratorParameter("w-detour", "Gewicht: omweg", 0, 0, 20,
             "Punten per zet die de oplossing langer is dan de kortste wandeling rond de muren, zonder dozen."),
+        new GeneratorParameter("w-unused", "Strafpunten: ongebruikte dozen", 0, 0, 20,
+            "Punten AFTREK per doos die de oplossing nooit duwt. Tegen werelden vol overbodige dozen."),
     };
 
     public static EvaluationWeights ReadWeights(IReadOnlyList<GeneratorParameter> parameters) => new(
@@ -22,5 +24,7 @@ public static class EvaluationParameters
         Pushes: parameters.Get("w-pushes"),
         Search: parameters.Get("w-search"),
         DistinctBoxes: parameters.Get("w-boxes"),
-        Detour: parameters.Get("w-detour"));
+        Detour: parameters.Get("w-detour"),
+        UnusedBoxes: parameters.Get("w-unused"));
+
 }

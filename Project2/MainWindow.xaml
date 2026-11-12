@@ -189,6 +189,7 @@
                             <DataGridTextColumn Header="Zetten" Binding="{Binding Evaluation.Moves}"/>
                             <DataGridTextColumn Header="Duwen" Binding="{Binding Evaluation.Pushes}"/>
                             <DataGridTextColumn Header="Dozen geduwd" Binding="{Binding Evaluation.DistinctBoxes}"/>
+                            <DataGridTextColumn Header="Ongebruikte dozen" Binding="{Binding Evaluation.UnusedBoxes}"/>
                             <DataGridTextColumn Header="Omweg" Binding="{Binding Evaluation.Detour}"/>
                             <DataGridTextColumn Header="Toestanden" Binding="{Binding Evaluation.ExploredStates, StringFormat={}{0:N0}}"/>
                             <DataGridTextColumn Header="Generator" Binding="{Binding GeneratorName}"/>
