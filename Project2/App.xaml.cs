@@ -8,7 +8,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media.Media3D;
 using Schuiven.Generation;
-using Project2.Services;
+using Schuiven.Wpf.Services;
 
 namespace Project2;
 

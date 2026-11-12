@@ -3,7 +3,7 @@ using System.Windows.Input;
 using Schuiven.Game.Worlds;
 using Schuiven.Generation;
 using Schuiven.Wpf.Mvvm;
-using Project2.Services;
+using Schuiven.Wpf.Services;
 using Schuiven.Data;
 
 namespace Project2.ViewModels;

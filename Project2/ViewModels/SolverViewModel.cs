@@ -8,7 +8,7 @@ using Schuiven.Game.Worlds;
 using Schuiven.Solving;
 using Schuiven.Wpf.Mvvm;
 using Schuiven.Wpf.Rendering;
-using Project2.Services;
+using Schuiven.Wpf.Services;
 
 namespace Project2.ViewModels;
 

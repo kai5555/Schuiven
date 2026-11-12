@@ -1,6 +1,6 @@
 ﻿using Microsoft.Win32;
 
-namespace Project2.Services;
+namespace Schuiven.Wpf.Services;
 
 public sealed class FileDialogService : IFileDialogService
 {
