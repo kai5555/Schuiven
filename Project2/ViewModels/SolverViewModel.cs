@@ -264,7 +264,7 @@ public class SolverViewModel : ViewModelBase
             var worlds = await new FileWorldRepository(path).GetWorldsAsync();
 
             // Valid JSON is not enough: every world needs a map that fits its size
-            if (worlds.Count == 0 || worlds.Any(w => !IsValid(w)))
+            if (worlds.Count == 0 || worlds.Any(w => !w.IsValid()))
             {
                 StatusMessage = $"{System.IO.Path.GetFileName(path)} bevat geen geldige werelden. " +
                                 "Kies een bestand dat je in het tabblad Generator bewaard hebt.";
@@ -289,16 +289,6 @@ public class SolverViewModel : ViewModelBase
         }
     }
 
-    // A map has one line per row (Width lines), each exactly Length cells long
-    private static bool IsValid(WorldDefinition world)
-    {
-        if (string.IsNullOrWhiteSpace(world.Name) || world.Length <= 0 || world.Width <= 0
-            || string.IsNullOrEmpty(world.Map))
-            return false;
-
-        var rows = world.Map.Replace("\r", "").Split('\n');
-        return rows.Length == world.Width && rows.All(row => row.Length == world.Length);
-    }
 
     // New world chosen: show it at its start, forget the previous solution
     private void ShowWorld()
