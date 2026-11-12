@@ -1,16 +1,29 @@
 ﻿using Schuiven.Game.Model;
 using Schuiven.Solving;
+using Schuiven.Solving.Heuristics;
 
 namespace Schuiven.Generation;
 
 // The result of judging one candidate; Score 0 for a world that is not (provably) solvable
-public sealed record Evaluation(double Score, SolverOutcome Outcome, int Moves, int Pushes, int ExploredStates)
+public sealed record Evaluation(
+    double Score,
+    SolverOutcome Outcome,
+    int Moves,
+    int Pushes,
+    int ExploredStates,
+    int DistinctBoxes = 0,  // how many different boxes the solution pushes at least once
+    int Detour = 0)         // moves beyond the shortest walk around the walls, ignoring boxes
 {
     public bool IsSolvable => Outcome == SolverOutcome.Solved;
 }
 
-// How much each measurement counts in the score
-public sealed record EvaluationWeights(double Moves = 1, double Pushes = 3, double Search = 10);
+// How much each measurement counts in the score; the defaults are the first version (experiment G1)
+public sealed record EvaluationWeights(
+    double Moves = 1,
+    double Pushes = 3,
+    double Search = 10,
+    double DistinctBoxes = 0,
+    double Detour = 0);
 
 public interface IEvaluator
 {
@@ -18,12 +31,13 @@ public interface IEvaluator
     Evaluation Evaluate(Candidate candidate, CancellationToken cancellationToken = default);
 }
 
-// Difficulty = a weighted sum of three measurements from solving the world:
-//   moves in the shortest solution (a long way to find),
-//   pushes in that solution (boxes really have to be moved, not just walked around),
-//   log10 of the states the solver needed (search effort: many options, many ways to go wrong).
+// Difficulty = a weighted sum of measurements from solving the world:
+//   moves in the shortest solution, pushes in that solution, log10 of the states the solver needed,
+//   the number of different boxes pushed, and the detour the boxes force compared to a walk without boxes.
 public sealed class DifficultyEvaluator : IEvaluator
 {
+    private static readonly WallDistanceHeuristic WallDistance = new();
+
     private readonly ISolver _solver;
 
     public DifficultyEvaluator(ISolver solver, SolverLimits limits, EvaluationWeights weights)
@@ -36,7 +50,11 @@ public sealed class DifficultyEvaluator : IEvaluator
     public SolverLimits Limits { get; }
     public EvaluationWeights Weights { get; }
 
-    public string Name => "zetten + duwen + zoekwerk";
+    // The formula with its weights, so every found world records how it was judged
+    public string Name =>
+        $"score = {Weights.Moves:0.#} × zetten + {Weights.Pushes:0.#} × duwen + " +
+        $"{Weights.Search:0.#} × log10(toestanden) + {Weights.DistinctBoxes:0.#} × verschillende dozen + " +
+        $"{Weights.Detour:0.#} × omweg";
 
     public Evaluation Evaluate(Candidate candidate, CancellationToken cancellationToken = default)
     {
@@ -47,16 +65,39 @@ public sealed class DifficultyEvaluator : IEvaluator
         if (!result.IsSolved)
             return new Evaluation(0, result.Outcome, 0, 0, result.ExploredStates);
 
-        // Replay the solution on the real game to count the pushes
+        // The shortest walk to the goal column if there were no boxes; what the boxes add is the detour
+        var grid = new SolverGrid(world);
+        int walkWithoutBoxes = WallDistance.For(grid)(grid.Start);
+        int detour = result.Moves.Count - walkWithoutBoxes;
+
+        // Replay the solution on the real game: count the pushes and which boxes were pushed
         int pushes = 0;
+        var pushedBoxes = new HashSet<int>(); // box numbers, as in World.Boxes
         foreach (var move in result.Moves)
+        {
+            int box = IndexOf(world.Boxes, world.Player.Step(move)); // the box in front of the player, or -1
             if (world.TryMove(move) == MoveResult.PushedBox)
+            {
                 pushes++;
+                pushedBoxes.Add(box);
+            }
+        }
 
         double score = Weights.Moves * result.Moves.Count
                      + Weights.Pushes * pushes
-                     + Weights.Search * Math.Log10(Math.Max(1, result.ExploredStates));
+                     + Weights.Search * Math.Log10(Math.Max(1, result.ExploredStates))
+                     + Weights.DistinctBoxes * pushedBoxes.Count
+                     + Weights.Detour * detour;
 
-        return new Evaluation(score, result.Outcome, result.Moves.Count, pushes, result.ExploredStates);
+        return new Evaluation(score, result.Outcome, result.Moves.Count, pushes, result.ExploredStates,
+                              pushedBoxes.Count, detour);
+    }
+
+    private static int IndexOf(IReadOnlyList<Position> boxes, Position position)
+    {
+        for (int i = 0; i < boxes.Count; i++)
+            if (boxes[i] == position)
+                return i;
+        return -1;
     }
 }
