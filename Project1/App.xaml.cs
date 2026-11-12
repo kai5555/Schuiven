@@ -6,6 +6,7 @@ using Schuiven.Wpf.Services;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Media3D;
+using Schuiven.Wpf.Globalization;
 
 namespace Project1;
 
@@ -13,6 +14,7 @@ public partial class App : Application
 {
     protected override async void OnStartup(StartupEventArgs e)
     {
+        UiCulture.Apply();
         base.OnStartup(e);
 
         Env.TraversePath().Load(); // searches upward from bin/ until it finds a .env file
