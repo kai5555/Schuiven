@@ -12,9 +12,12 @@ namespace Project1;
 
 public partial class App : Application
 {
-    protected override async void OnStartup(StartupEventArgs e)
+    public App()
     {
         UiCulture.Apply();
+    }
+    protected override async void OnStartup(StartupEventArgs e)
+    {
         base.OnStartup(e);
 
         Env.TraversePath().Load(); // searches upward from bin/ until it finds a .env file

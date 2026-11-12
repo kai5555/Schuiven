@@ -15,9 +15,12 @@ namespace Project2;
 
 public partial class App : Application
 {
-    protected override async void OnStartup(StartupEventArgs e)
+    public App()
     {
         UiCulture.Apply();
+    }
+    protected override async void OnStartup(StartupEventArgs e)
+    {
         base.OnStartup(e);
 
         Env.TraversePath().Load(); // finds the .env in the repository root
