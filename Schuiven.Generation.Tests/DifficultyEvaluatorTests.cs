@@ -13,7 +13,7 @@ public class DifficultyEvaluatorTests
     {
         public string Name => "vast resultaat";
         public SolverResult Solve(World world, SolverLimits limits, CancellationToken cancellationToken = default) =>
-            new(outcome, moves, explored, TimeSpan.Zero);
+            new(outcome, moves, explored, TimeSpan.Zero, StoredStates: explored, AllocatedBytes: 0);
     }
 
     private static DifficultyEvaluator RealEvaluator() =>

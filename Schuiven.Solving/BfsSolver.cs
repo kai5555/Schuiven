@@ -17,12 +17,12 @@ public sealed class BfsSolver : ISolver
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(limits);
 
+        // Bytes allocated on this thread so far; the difference at the end is what the search used.
+        // Per thread, so other searches running at the same time (parallel tests, generators) do not count.
+        long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
         var stopwatch = Stopwatch.StartNew();
         var grid = new SolverGrid(world);
         var start = grid.Start;
-
-        if (grid.IsGoal(start))
-            return new SolverResult(SolverOutcome.Solved, [], 0, stopwatch.Elapsed);
 
         // Visited set and path at once: for every reached state, where we came from and with which move
         var cameFrom = new Dictionary<SolverState, (SolverState Previous, Direction Move)>
@@ -33,12 +33,20 @@ public sealed class BfsSolver : ISolver
         frontier.Enqueue(start);
         int explored = 0;
 
+        // Every exit builds its result the same way, with the measurements filled in
+        SolverResult Result(SolverOutcome outcome, IReadOnlyList<Direction> moves) =>
+            new(outcome, moves, explored, stopwatch.Elapsed, cameFrom.Count,
+                GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
+
+        if (grid.IsGoal(start))
+            return Result(SolverOutcome.Solved, []);
+
         while (frontier.Count > 0)
         {
             if (cancellationToken.IsCancellationRequested)
-                return new SolverResult(SolverOutcome.Cancelled, [], explored, stopwatch.Elapsed);
+                return Result(SolverOutcome.Cancelled, []);
             if (explored >= limits.MaxStates || stopwatch.Elapsed > limits.MaxTime)
-                return new SolverResult(SolverOutcome.LimitReached, [], explored, stopwatch.Elapsed);
+                return Result(SolverOutcome.LimitReached, []);
 
             var state = frontier.Dequeue();
             explored++;
@@ -50,14 +58,14 @@ public sealed class BfsSolver : ISolver
                     continue;
 
                 if (grid.IsGoal(next))
-                    return new SolverResult(SolverOutcome.Solved, BuildPath(cameFrom, start, next), explored, stopwatch.Elapsed);
+                    return Result(SolverOutcome.Solved, BuildPath(cameFrom, start, next));
 
                 frontier.Enqueue(next);
             }
         }
 
         // The frontier is empty: every reachable state was tried without reaching the right column
-        return new SolverResult(SolverOutcome.NoSolution, [], explored, stopwatch.Elapsed);
+        return Result(SolverOutcome.NoSolution, []);
     }
 
     // Walk back from the goal to the start, then reverse

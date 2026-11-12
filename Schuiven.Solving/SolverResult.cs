@@ -14,7 +14,10 @@ public sealed record SolverResult(
     SolverOutcome Outcome,
     IReadOnlyList<Direction> Moves,
     int ExploredStates,
-    TimeSpan Elapsed)
+    TimeSpan Elapsed,
+    int StoredStates,      // states kept in memory at the end (visited + still in the frontier)
+    long AllocatedBytes)   // memory allocated by this search, measured on the solving thread
 {
     public bool IsSolved => Outcome == SolverOutcome.Solved;
+    public double AllocatedMegabytes => AllocatedBytes / (1024.0 * 1024.0);
 }

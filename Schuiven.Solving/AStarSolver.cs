@@ -23,6 +23,7 @@ public sealed class AStarSolver : ISolver
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(limits);
 
+        long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
         var stopwatch = Stopwatch.StartNew();
         var grid = new SolverGrid(world);
         var start = grid.Start;
@@ -40,6 +41,10 @@ public sealed class AStarSolver : ISolver
         frontier.Enqueue(start, (heuristic(start), 0));
         int explored = 0;
 
+        SolverResult Result(SolverOutcome outcome, IReadOnlyList<Direction> moves) =>
+            new(outcome, moves, explored, stopwatch.Elapsed, best.Count,
+                GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
+
         while (frontier.TryDequeue(out var state, out _))
         {
             // A state can be in the queue more than once; only its cheapest copy is expanded
@@ -47,15 +52,15 @@ public sealed class AStarSolver : ISolver
                 continue;
 
             if (cancellationToken.IsCancellationRequested)
-                return new SolverResult(SolverOutcome.Cancelled, [], explored, stopwatch.Elapsed);
+                return Result(SolverOutcome.Cancelled, []);
             if (explored >= limits.MaxStates || stopwatch.Elapsed > limits.MaxTime)
-                return new SolverResult(SolverOutcome.LimitReached, [], explored, stopwatch.Elapsed);
+                return Result(SolverOutcome.LimitReached, []);
 
             explored++;
 
             // Goal test when taken from the frontier, not when found: only then is it certainly the cheapest
             if (grid.IsGoal(state))
-                return new SolverResult(SolverOutcome.Solved, BuildPath(best, start, state), explored, stopwatch.Elapsed);
+                return Result(SolverOutcome.Solved, BuildPath(best, start, state));
 
             int cost = best[state].Cost + 1;
             foreach (var direction in Directions)
@@ -72,7 +77,7 @@ public sealed class AStarSolver : ISolver
             }
         }
 
-        return new SolverResult(SolverOutcome.NoSolution, [], explored, stopwatch.Elapsed);
+        return Result(SolverOutcome.NoSolution, []);
     }
 
     private static List<Direction> BuildPath(
