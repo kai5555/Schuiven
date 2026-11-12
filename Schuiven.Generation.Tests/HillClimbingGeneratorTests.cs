@@ -78,16 +78,17 @@ public class HillClimbingGeneratorTests
     [Fact]
     public void Factory_UsesTheChosenSettings()
     {
-        var evaluator = new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()),
-                                                new SolverLimits(50_000, TimeSpan.FromSeconds(2)),
-                                                new EvaluationWeights());
-        var factory = new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluator);
+        var factory = new HillClimbingFactory(new ChangeOneCellNeighbourhood(),
+                                              new AStarSolver(new WallDistanceHeuristic()),
+                                              new SolverLimits(50_000, TimeSpan.FromSeconds(2)));
         var parameters = factory.CreateParameters();
         parameters.Single(p => p.Key == "restarts").Value = 5;
+        parameters.Single(p => p.Key == "w-pushes").Value = 0;
 
         var generator = factory.Create(parameters);
 
         Assert.Contains("5 herstarts", generator.Description);
+        Assert.Contains("0 × duwen", generator.Description);
     }
 
     [Fact]

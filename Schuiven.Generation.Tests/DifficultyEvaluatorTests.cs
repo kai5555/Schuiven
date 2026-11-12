@@ -92,4 +92,52 @@ public class DifficultyEvaluatorTests
 
         Assert.True(pushes.Score > open.Score);
     }
+
+    [Fact]
+    public void SameBoxPushedTwice_CountsAsOneBox()
+    {
+        // Right (push), right (push), down, right: one box pushed twice.
+        // Without boxes the walk is 3 steps to the right, so the detour is 4 - 3 = 1.
+        var candidate = Candidate.Parse(
+            "PB..",
+            "##..");
+        var moves = new[] { Direction.Right, Direction.Right, Direction.Down, Direction.Right };
+        var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 1),
+                                                Limits, new EvaluationWeights());
+
+        var evaluation = evaluator.Evaluate(candidate);
+
+        Assert.Equal(2, evaluation.Pushes);
+        Assert.Equal(1, evaluation.DistinctBoxes);
+        Assert.Equal(1, evaluation.Detour);
+    }
+
+    [Fact]
+    public void DistinctBoxesAndDetour_CountWithTheirWeights()
+    {
+        // Right (push A), down, right (push B), right (push B), up, right:
+        // 6 moves, 3 pushes of 2 different boxes; without boxes the walk is 4, so the detour is 2
+        var candidate = Candidate.Parse(
+            "PB...",
+            "..B..");
+        var moves = new[] { Direction.Right, Direction.Down, Direction.Right,
+                            Direction.Right, Direction.Up, Direction.Right };
+        var weights = new EvaluationWeights(Moves: 0, Pushes: 0, Search: 0, DistinctBoxes: 10, Detour: 1);
+        var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 1), Limits, weights);
+
+        var evaluation = evaluator.Evaluate(candidate);
+
+        Assert.Equal(3, evaluation.Pushes);
+        Assert.Equal(2, evaluation.DistinctBoxes);
+        Assert.Equal(2, evaluation.Detour);
+        Assert.Equal(22, evaluation.Score, 6); // 10 x 2 boxes + 1 x 2 detour
+    }
+
+    [Fact]
+    public void DashboardDefaults_MatchTheCodeDefaults()
+    {
+        var weights = EvaluationParameters.ReadWeights(EvaluationParameters.Create().ToList());
+
+        Assert.Equal(new EvaluationWeights(), weights);
+    }
 }
