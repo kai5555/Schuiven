@@ -289,11 +289,16 @@ public class SolverViewModel : ViewModelBase
         }
     }
 
-    private static bool IsValid(WorldDefinition world) =>
-    !string.IsNullOrWhiteSpace(world.Name)
-    && world.Length > 0 && world.Width > 0
-    && world.Map is not null
-    && world.Map.Length == world.Length * world.Width;
+    // A map has one line per row (Width lines), each exactly Length cells long
+    private static bool IsValid(WorldDefinition world)
+    {
+        if (string.IsNullOrWhiteSpace(world.Name) || world.Length <= 0 || world.Width <= 0
+            || string.IsNullOrEmpty(world.Map))
+            return false;
+
+        var rows = world.Map.Replace("\r", "").Split('\n');
+        return rows.Length == world.Width && rows.All(row => row.Length == world.Length);
+    }
 
     // New world chosen: show it at its start, forget the previous solution
     private void ShowWorld()
