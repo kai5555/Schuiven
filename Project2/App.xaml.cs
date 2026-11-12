@@ -37,16 +37,15 @@ public partial class App : Application
         var solverViewModel = new SolverViewModel(loader, solvers,
             new WorldRenderer(cubeMesh), new AnimatedPieces(cubeMesh), themes[0]);
 
-        // Judges every candidate: A* with the wall distance is fast enough for thousands of worlds
-        var evaluator = new DifficultyEvaluator(
-            new AStarSolver(new WallDistanceHeuristic()),
-            new SolverLimits(200_000, TimeSpan.FromSeconds(2)),
-            new EvaluationWeights());
+        // Every generator judges candidates with this solver and limit:
+        // A* with the wall distance is fast enough for thousands of worlds
+        var evaluationSolver = new AStarSolver(new WallDistanceHeuristic());
+        var evaluationLimits = new SolverLimits(200_000, TimeSpan.FromSeconds(2));
 
         // Every generator in this list appears in the dashboard; a new generator only needs adding here
         var generators = new IGeneratorFactory[]
         {
-            new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluator)
+            new HillClimbingFactory(new ChangeOneCellNeighbourhood(), evaluationSolver, evaluationLimits)
         };
 
         var mainViewModel = new MainViewModel(solverViewModel, new GeneratorViewModel(generators));

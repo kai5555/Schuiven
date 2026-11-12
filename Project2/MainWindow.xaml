@@ -142,8 +142,8 @@
                         <TextBlock Text="{Binding CurrentScoreText}"/>
                         <TextBlock Text="{Binding BestScoreText}"/>
                         <TextBlock Text="{Binding ElapsedText}"/>
-                        <TextBlock Text="Score = zetten + 3 × duwen + 10 × log10(bekeken toestanden)"
-                                   TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,8,0,0"/>
+                        <TextBlock Text="Score = de som van elke meetwaarde × haar gewicht (zie de gewichten bij de instellingen). Gewicht 0 = telt niet mee."
+                                    TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,8,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -162,6 +162,8 @@
                             <DataGridTextColumn Header="Score" Binding="{Binding Evaluation.Score, StringFormat={}{0:0.0}}"/>
                             <DataGridTextColumn Header="Zetten" Binding="{Binding Evaluation.Moves}"/>
                             <DataGridTextColumn Header="Duwen" Binding="{Binding Evaluation.Pushes}"/>
+                            <DataGridTextColumn Header="Dozen geduwd" Binding="{Binding Evaluation.DistinctBoxes}"/>
+                            <DataGridTextColumn Header="Omweg" Binding="{Binding Evaluation.Detour}"/>
                             <DataGridTextColumn Header="Toestanden" Binding="{Binding Evaluation.ExploredStates, StringFormat={}{0:N0}}"/>
                             <DataGridTextColumn Header="Generator" Binding="{Binding GeneratorName}"/>
                             <DataGridTextColumn Header="Instellingen" Binding="{Binding Settings}" Width="*"/>
