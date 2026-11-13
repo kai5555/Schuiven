@@ -1,12 +1,221 @@
 ﻿<Window x:Class="Project2.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Project2"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:helix="http://helix-toolkit.org/wpf"
+        xmlns:controls="clr-namespace:Project2.Controls"
+        Title="Schuiven: solver en generator" Height="720" Width="1150">
+    <TabControl SelectedIndex="{Binding SelectedTab}">
+        <TabItem Header="Solver">
+            <Grid DataContext="{Binding Solver}">
+                <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
 
+        <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
+                               ShowViewCube="False" ShowCoordinateSystem="False">
+            <helix:HelixViewport3D.Camera>
+                <PerspectiveCamera Position="7.5,16,22" LookDirection="0,-16,-18"
+                                   UpDirection="0,1,0" FieldOfView="45"/>
+            </helix:HelixViewport3D.Camera>
+
+            <!-- Fixed lighting, the same as the game's default -->
+            <ModelVisual3D>
+                <ModelVisual3D.Content>
+                    <Model3DGroup>
+                        <AmbientLight Color="#404040"/>
+                        <DirectionalLight Color="White" Direction="-1,-2,-3"/>
+                    </Model3DGroup>
+                </ModelVisual3D.Content>
+            </ModelVisual3D>
+            <ModelVisual3D Content="{Binding StaticScene}"/>
+            <ModelVisual3D Content="{Binding Pieces}"/>
+        </helix:HelixViewport3D>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12">
+                <!-- 1. World -->
+                <TextBlock Text="1. Kies een wereld" FontWeight="Bold"/>
+                <ListBox ItemsSource="{Binding Worlds}" DisplayMemberPath="Name"
+                         SelectedItem="{Binding SelectedWorld}" IsEnabled="{Binding IsIdle}"
+                         Height="160" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                           FontSize="11" Foreground="Gray" Margin="0,4,0,0"/>
+                <Button Content="Werelden laden uit bestand..." Command="{Binding LoadFromFileCommand}"
+                        HorizontalAlignment="Left" Padding="12,2" Margin="0,6,0,0"
+                        ToolTip="Laadt werelden die je in het tabblad Generator bewaard hebt"/>
+
+                        <!-- 2. Solver and limit -->
+                <TextBlock Text="2. Kies een solver en een grens" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ComboBox ItemsSource="{Binding Solvers}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedSolver}" IsEnabled="{Binding IsIdle}"/>
+                <TextBlock Text="Maximaal aantal bekeken toestanden" Margin="0,8,0,0"/>
+                <TextBox Text="{Binding MaxStates}" IsEnabled="{Binding IsIdle}"
+                         ToolTip="Tussen 1 en 10 000 000. Elke toestand kost geheugen."/>
+                <TextBlock Text="Maximale rekentijd (seconden)" Margin="0,8,0,0"/>
+                <Slider Minimum="1" Maximum="60" Value="{Binding MaxSeconds}"
+                        IsSnapToTickEnabled="True" TickFrequency="1"
+                        AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"
+                        IsEnabled="{Binding IsIdle}"/>
+                <TextBlock Text="{Binding MaxSeconds, StringFormat={}{0:0} seconden}" Foreground="Gray"/>
+                <TextBlock Text="De solver stopt bij de eerste grens die bereikt wordt."
+                           TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Oplossen" Command="{Binding SolveCommand}" Padding="12,2"/>
+                    <Button Content="Stop" Command="{Binding StopCommand}" Padding="12,2" Margin="8,0,0,0"/>
+                </StackPanel>
+
+                <!-- 3. Result -->
+                <TextBlock Text="3. Resultaat" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="{Binding ResultMessage}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding ElapsedText}" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding ExploredText}"/>
+                <TextBlock Text="{Binding MemoryText}" TextWrapping="Wrap"
+                           ToolTip="Bewaard: toestanden die de solver in het geheugen houdt. Toegewezen: al het geheugen dat het zoeken aangevraagd heeft."/>
+                        <TextBlock Text="{Binding MovesText}"/>
+
+                <!-- 4. Playback -->
+                <TextBlock Text="4. Oplossing afspelen" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="{Binding StepText}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Content="Naar start" Command="{Binding ToStartCommand}" Padding="6,2"/>
+                    <Button Content="Vorige zet" Command="{Binding StepBackCommand}" Padding="6,2" Margin="4,0,0,0"/>
+                    <Button Content="Volgende zet" Command="{Binding StepForwardCommand}" Padding="6,2" Margin="4,0,0,0"/>
+                </StackPanel>
+                <Button Content="{Binding PlayButtonText}" Command="{Binding PlayCommand}"
+                        HorizontalAlignment="Left" Padding="12,2" Margin="0,6,0,0"/>
+                <TextBlock Text="Snelheid: tijd per zet (milliseconden)" Margin="0,8,0,0"/>
+                <Slider Minimum="200" Maximum="1000" Value="{Binding PlayDelay}"
+                        AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+
+                <!-- Camera -->
+                <TextBlock Text="Camera" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Rechtermuisknop slepen: draaien"/>
+                <TextBlock Text="Scrollwiel: zoomen"/>
+                <TextBlock Text="Middelste muisknop slepen: verplaatsen"/>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
+        </TabItem>
+
+        <TabItem Header="Generator">
+            <Grid DataContext="{Binding Generator}" Margin="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: choose and set up a generator, then start a run -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="1. Kies een generator" FontWeight="Bold"/>
+                        <ComboBox ItemsSource="{Binding Factories}" DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedFactory}" Margin="0,4,0,0"/>
+
+                        <TextBlock Text="2. Instellingen" FontWeight="Bold" Margin="0,16,0,0"/>
+                        <TextBlock Text="Houd de muis boven een instelling voor uitleg. Een lopende generator houdt de instellingen waarmee hij gestart is."
+                                   TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
+                        <ItemsControl ItemsSource="{Binding Parameters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,8,0,0" ToolTip="{Binding Description}">
+                                        <TextBlock Text="{Binding Label}"/>
+                                        <DockPanel>
+                                            <TextBox DockPanel.Dock="Right" Text="{Binding Value}"
+                                                     Width="50" TextAlignment="Right" Margin="4,0,0,0"
+                                                     ToolTip="Typ een waarde of gebruik de schuifbalk"/>
+                                            <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}"
+                                                    Value="{Binding Value}" IsSnapToTickEnabled="True"
+                                                    TickFrequency="1"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button Content="Start generator" Command="{Binding StartCommand}"
+                                HorizontalAlignment="Left" Padding="12,2" Margin="0,12,0,0"/>
+                        <TextBlock Text="Elke klik start een nieuwe generator; ze lopen tegelijk."
+                                   TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
+                        <TextBlock Text="Score = de som van elke meetwaarde × haar gewicht. Gewicht 0 = telt niet mee."
+                                   TextWrapping="Wrap" FontSize="11" Foreground="Gray" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Right: the runs on top, the found worlds below -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="240"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Content="Alles stoppen" Command="{Binding StopAllCommand}"
+                                Padding="12,2"/>
+                        <TextBlock Text="3. Generators en hun vooruitgang" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  BorderBrush="LightGray" BorderThickness="1">
+                        <ItemsControl ItemsSource="{Binding Runs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="LightGray" BorderThickness="0,0,0,1" Padding="8,6">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Stop" Command="{Binding StopCommand}"
+                                                    Padding="12,2" VerticalAlignment="Top"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding StatusText}"/>
+                                                <TextBlock Text="{Binding ProgressText}"/>
+                                                <TextBlock Text="{Binding ScoreText}"/>
+                                                <controls:ScoreChart Points="{Binding History}" Height="90" Margin="0,4,0,0"
+                                                                     ToolTip="Verloop van de score per beoordeelde wereld"/>
+                                                <TextBlock FontSize="11" Foreground="Gray"
+                                                           Text="Grijs: score van de huidige wereld · oranje: beste score tot nu toe · horizontaal: aantal beoordeelde werelden"/>
+                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                                           FontSize="11" Foreground="Gray"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="2" Text="4. Gevonden werelden" FontWeight="Bold" Margin="0,12,0,4"/>
+                    <DataGrid Grid.Row="3" ItemsSource="{Binding FoundWorlds}" SelectedItem="{Binding SelectedWorld}"
+                              AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Score" Binding="{Binding Evaluation.Score, StringFormat={}{0:0.0}}"/>
+                            <DataGridTextColumn Header="Zetten" Binding="{Binding Evaluation.Moves}"/>
+                            <DataGridTextColumn Header="Duwen" Binding="{Binding Evaluation.Pushes}"/>
+                            <DataGridTextColumn Header="Dozen geduwd" Binding="{Binding Evaluation.DistinctBoxes}"/>
+                            <DataGridTextColumn Header="Ongebruikte dozen" Binding="{Binding Evaluation.UnusedBoxes}"/>
+                            <DataGridTextColumn Header="Omweg" Binding="{Binding Evaluation.Detour}"/>
+                            <DataGridTextColumn Header="Toestanden" Binding="{Binding Evaluation.ExploredStates, StringFormat={}{0:N0}}"/>
+                            <DataGridTextColumn Header="Generator" Binding="{Binding GeneratorName}"/>
+                            <DataGridTextColumn Header="Instellingen" Binding="{Binding Settings}" Width="*"/>
+                            <DataGridTextColumn Header="Gevonden" Binding="{Binding FoundAt, StringFormat={}{0:HH:mm:ss}}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Grid.Row="4" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Bekijk en speel af in de solver" Command="{Binding OpenInSolverCommand}" Padding="12,2"/>
+                            <Button Content="Bewaar gekozen wereld..." Command="{Binding SaveSelectedCommand}"
+                                    Padding="12,2" Margin="8,0,0,0"/>
+                            <Button Content="Bewaar alle werelden..." Command="{Binding SaveAllCommand}"
+                                    Padding="12,2" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SaveStatus}" Foreground="Gray" Margin="0,4,0,0"/>
+                        <TextBlock Text="Bewaarde werelden laad je terug in het tabblad Solver; het bestand heeft hetzelfde formaat als de werelden van het spel."
+                                    TextWrapping="Wrap" FontSize="11" Foreground="Gray"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </TabItem>
+    </TabControl>
 </Window>

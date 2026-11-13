@@ -9,26 +9,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Assets\back.png" />
-    <None Remove="Assets\bottom.png" />
-    <None Remove="Assets\front.png" />
-    <None Remove="Assets\left.png" />
-    <None Remove="Assets\right.png" />
-    <None Remove="Assets\top.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="HelixToolkit" Version="3.1.2" />
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="HelixToolkit.Wpf" Version="3.1.2" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\back.png" />
-    <Resource Include="Assets\bottom.png" />
-    <Resource Include="Assets\front.png" />
-    <Resource Include="Assets\left.png" />
-    <Resource Include="Assets\right.png" />
-    <Resource Include="Assets\top.png" />
+    <ProjectReference Include="..\Schuiven.Data\Schuiven.Data.csproj" />
+    <ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
+	<ProjectReference Include="..\Schuiven.Wpf\Schuiven.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Levels\worlds.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

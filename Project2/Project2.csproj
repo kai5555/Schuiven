@@ -1,11 +1,30 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="DotNetEnv" Version="3.2.0" />
+		<PackageReference Include="HelixToolkit.Wpf" Version="3.1.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Schuiven.Data\Schuiven.Data.csproj" />
+		<ProjectReference Include="..\Schuiven.Game\Schuiven.Game.csproj" />
+		<ProjectReference Include="..\Schuiven.Solving\Schuiven.Solving.csproj" />
+		<ProjectReference Include="..\Schuiven.Wpf\Schuiven.Wpf.csproj" />
+		<ProjectReference Include="..\Schuiven.Generation\Schuiven.Generation.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\Project1\Levels\worlds.json" Link="Levels\worlds.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
 
 </Project>

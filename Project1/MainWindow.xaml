@@ -3,43 +3,99 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="clr-namespace:Project1.ViewModels"
-        xmlns:local="clr-namespace:Project1"
         xmlns:helix="http://helix-toolkit.org/wpf"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-        <Window.DataContext>
-            <vm:MainViewModel/>
-        </Window.DataContext>
+        Title="Schuiven" Height="700" Width="1150"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="280"/>
         </Grid.ColumnDefinitions>
 
-        <helix:HelixViewport3D Grid.Column="0" Background="#1E1E2E"
-                           ShowViewCube="False" ShowCoordinateSystem="False">
+        <helix:HelixViewport3D x:Name="viewport" Grid.Column="0" Background="#1E1E2E"
+                       ShowViewCube="False" ShowCoordinateSystem="False"
+                       IsRotationEnabled="{Binding IsFreeCamera}"
+                       IsPanEnabled="{Binding IsFreeCamera}"
+                       IsZoomEnabled="{Binding IsFreeCamera}">
             <helix:HelixViewport3D.Camera>
-                <PerspectiveCamera Position="4,3,5" LookDirection="-4,-3,-5"
-                               UpDirection="0,1,0" FieldOfView="45"/>
+                <!-- Looks at the middle of a 16 x 9 grid from the front and above -->
+                <PerspectiveCamera Position="7.5,16,22" LookDirection="0,-16,-18"
+                                   UpDirection="0,1,0" FieldOfView="45"/>
             </helix:HelixViewport3D.Camera>
 
             <ModelVisual3D Content="{Binding Lights}"/>
-            <ModelVisual3D Content="{Binding Cube}"/>
+            <ModelVisual3D Content="{Binding StaticScene}"/>
+            <ModelVisual3D Content="{Binding Pieces}"/>
         </helix:HelixViewport3D>
 
-        <StackPanel Grid.Column="1" Margin="12">
-            <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,0,0,4"/>
-            <TextBlock Text="Rechtermuisknop slepen: draaien" />
-            <TextBlock Text="Scrollwiel: zoomen" />
-            <TextBlock Text="Middelste muisknop slepen: verplaatsen" />
-            <CheckBox Content="Textures gebruiken" IsChecked="{Binding UseTextures}" Margin="0,16,0,0"/>
-            <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
-            <TextBlock Text="Ambient"/>
-            <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}"/>
-            <TextBlock Text="Directional"/>
-            <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}"/>
-            <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}" Margin="0,8,0,0"/>
-        </StackPanel>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12">
+                <!-- Progress -->
+                <TextBlock Text="{Binding LevelText}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding GameMessage}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Herstart (R)" Command="{Binding RestartCommand}"
+                            Focusable="False" Padding="8,2"/>
+                    <Button Content="Volgende wereld (Enter)" Command="{Binding NextWorldCommand}"
+                            Focusable="False" Padding="8,2" Margin="8,0,0,0"/>
+                </StackPanel>
+
+                <TextBlock Text="Werelden (klik om er een te kiezen)" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ListBox ItemsSource="{Binding Worlds}" DisplayMemberPath="Name"
+                         SelectedIndex="{Binding CurrentLevelIndex}"
+                         Focusable="False" Height="170"/>
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                           FontSize="11" Foreground="Gray" Margin="0,4,0,0"/>
+                <Button Content="Opnieuw verbinden met de databank" Command="{Binding ReconnectCommand}"
+                        Visibility="{Binding IsOffline, Converter={StaticResource BoolToVisibility}}"
+                        Focusable="False" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,0"/>
+                <Button Content="Werelden laden uit bestand..." Command="{Binding LoadFromFileCommand}"
+                        Focusable="False" HorizontalAlignment="Left" Padding="8,2" Margin="0,4,0,0"
+                        ToolTip="Speel werelden die je in Project2 gegenereerd en bewaard hebt"/>
+
+                <!-- Controls -->
+                <TextBlock Text="Besturing" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Klik op een wereld in de lijst om ze te spelen"/>
+                <TextBlock Text="Pijltjestoetsen: speler bewegen"/>
+                <TextBlock Text="In derde persoon: omhoog = vooruit naar het doel" TextWrapping="Wrap"/>
+                <TextBlock Text="R: wereld herstarten"/>
+                <TextBlock Text="Enter: volgende wereld (na winnen)"/>
+                <TextBlock Text="Rechtermuisknop slepen: camera draaien (enkel in overzicht)"/>
+                <TextBlock Text="Scrollwiel: zoomen (enkel in overzicht)"/>
+                <TextBlock Text="Middelste muisknop slepen: camera verplaatsen (enkel in overzicht)"/>
+                <!-- Camera -->
+                <TextBlock Text="Camera" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ComboBox ItemsSource="{Binding CameraOptions}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedCamera}"/>
+                <!-- Theme -->
+                <TextBlock Text="Thema" FontWeight="Bold" Margin="0,16,0,4"/>
+                <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Name"
+                                           SelectedItem="{Binding SelectedTheme}"/>
+                <!-- Lighting -->
+                <TextBlock Text="Belichting" FontWeight="Bold" Margin="0,16,0,4"/>
+                <TextBlock Text="Omgevingslicht (overal even sterk)"/>
+                <Slider Minimum="0" Maximum="255" Value="{Binding AmbientIntensity}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+                <TextBlock Text="Zonlicht (uit één richting)"/>
+                <Slider Minimum="0" Maximum="255" Value="{Binding DirectionalIntensity}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+                <TextBlock Text="Zon: richting rond het level (0° = vanaf de camera)"/>
+                <Slider Minimum="0" Maximum="360" Value="{Binding SunAngle}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+                <TextBlock Text="Zon: hoogte boven de horizon (90° = recht boven)"/>
+                <Slider Minimum="5" Maximum="90" Value="{Binding SunHeight}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+                <TextBlock Text="Lamp boven de speler" FontWeight="Bold" Margin="0,12,0,4"/>
+                <ComboBox ItemsSource="{Binding LampOptions}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedLamp}"/>
+                <TextBlock Text="Lamp: sterkte" Margin="0,4,0,0"/>
+                <Slider Minimum="0" Maximum="255" Value="{Binding LampIntensity}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+                <TextBlock Text="Spotlicht: breedte van de lichtkegel"/>
+                <Slider Minimum="10" Maximum="90" Value="{Binding SpotAngle}" AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"/>
+                <Button Content="Reset belichting" Command="{Binding ResetLightsCommand}"
+                        Focusable="False" Margin="0,8,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Window>
