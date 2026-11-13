@@ -15,7 +15,7 @@ public class MainViewModel : ViewModelBase
 {
     // ---------- World data ----------
 
-    private readonly WorldLoader _worldLoader;
+    private readonly IWorldLoader _worldLoader;
     public ObservableCollection<WorldDefinition> Worlds { get; } = new();
 
     private string _statusMessage = "Werelden laden...";
@@ -37,7 +37,7 @@ public class MainViewModel : ViewModelBase
 
     // ---------- Game ----------
 
-    private readonly WorldRenderer _renderer;
+    private readonly IWorldRenderer _renderer;
     public IReadOnlyList<WorldTheme> Themes { get; }
     private WorldTheme _selectedTheme;
     public WorldTheme SelectedTheme
@@ -59,7 +59,7 @@ public class MainViewModel : ViewModelBase
         private set => SetProperty(ref _staticScene, value);
     }
 
-    private readonly AnimatedPieces _pieces;
+    private readonly IAnimatedPieces _pieces;
 
     // Boxes and player: one long-lived group whose models are animated
     public Model3D Pieces => _pieces.Group;
@@ -342,7 +342,7 @@ public class MainViewModel : ViewModelBase
 
     // ---------- Constructor ----------
 
-    public MainViewModel(WorldLoader worldLoader, WorldRenderer renderer, AnimatedPieces pieces,
+    public MainViewModel(IWorldLoader worldLoader, IWorldRenderer renderer, IAnimatedPieces pieces,
                          IReadOnlyList<WorldTheme> themes, IFileDialogService dialogs)
     {
         if (themes.Count == 0)
