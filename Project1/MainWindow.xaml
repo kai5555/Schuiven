@@ -31,7 +31,37 @@
             <ModelVisual3D Content="{Binding StaticScene}"/>
             <ModelVisual3D Content="{Binding Pieces}"/>
         </helix:HelixViewport3D>
-
+        <!-- Win banner over the 3D view. Not hit-testable, so the camera can still be moved through it -->
+        <Border Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
+        Padding="28,12" CornerRadius="8" Background="#EEF2C94C" IsHitTestVisible="False"
+        Visibility="{Binding IsWon, Converter={StaticResource BoolToVisibility}}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.6"/>
+            </Border.Effect>
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <!-- Fade in every time the banner appears -->
+                        <Trigger Property="Visibility" Value="Visible">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                 From="0" To="1" Duration="0:0:0.4"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel>
+                <TextBlock Text="{Binding WinTitle}" FontSize="26" FontWeight="Bold"
+                   Foreground="#1E1E2E" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding WinHint}" FontSize="13" Foreground="#1E1E2E"
+                   HorizontalAlignment="Center" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="12">
                 <!-- Progress -->

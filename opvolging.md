@@ -23,7 +23,7 @@ Student: Kaï Deneubourg
 
 Modulair, meerlagenmodel, 'Separation of concerns'
 
-- [0,5/1][ ] Dependency injection, interfaces
+- [0,5/1][x] Dependency injection, interfaces
 - [2/2][ ] MVVM design pattern
 - [2/2][ ] scheiding der lagen, meerdere projecten
 - [0/-2][ ] connection string niet in de broncode en niet in git

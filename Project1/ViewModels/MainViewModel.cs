@@ -89,6 +89,17 @@ public class MainViewModel : ViewModelBase
         _ => "Bereik de gele kolom rechts om te winnen."
     };
 
+    // For the banner over the 3D view: shown as soon as the current world is won
+    public bool IsWon => _session?.CurrentWorld.IsWon == true;
+
+    public string WinTitle => _session is { IsFinished: true }
+        ? "Alle werelden uitgespeeld!"
+        : "Gewonnen!";
+
+    public string WinHint => _session is { IsFinished: true }
+        ? "Klik op een wereld in de lijst om er nog een te spelen, of druk op R om opnieuw te beginnen."
+        : "Druk op Enter voor de volgende wereld, of op R om deze opnieuw te spelen.";
+
     public ICommand MoveUpCommand { get; }
     public ICommand MoveDownCommand { get; }
     public ICommand MoveLeftCommand { get; }
@@ -536,6 +547,9 @@ public class MainViewModel : ViewModelBase
         if (!IsFreeCamera)
             UpdateCamera(); // the third-person camera follows the player
         OnPropertyChanged(nameof(GameMessage));
+        OnPropertyChanged(nameof(IsWon));
+        OnPropertyChanged(nameof(WinTitle));
+        OnPropertyChanged(nameof(WinHint));
     }
 
     private static Color Gray(double value)
