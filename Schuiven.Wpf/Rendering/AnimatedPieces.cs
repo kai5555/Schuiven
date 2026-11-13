@@ -7,7 +7,7 @@ namespace Schuiven.Wpf.Rendering;
 
 // Boxes and player as long-lived models whose positions are animated after a move,
 // instead of being rebuilt. Box number N keeps the same model, so a pushed box slides.
-public sealed class AnimatedPieces
+public sealed class AnimatedPieces : IAnimatedPieces
 {
     private const double BoxSize = 0.9;
     private const double PlayerRadius = 0.35;

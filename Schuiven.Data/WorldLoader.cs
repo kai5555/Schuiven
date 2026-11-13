@@ -12,7 +12,7 @@ public enum WorldSource
 
 public sealed record WorldLoadResult(IReadOnlyList<WorldDefinition> Worlds, WorldSource Source);
 
-public sealed class WorldLoader
+public sealed class WorldLoader : IWorldLoader
 {
     private readonly IWorldRepository _online;
     private readonly IWorldRepository _local;

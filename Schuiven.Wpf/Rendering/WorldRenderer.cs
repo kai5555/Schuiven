@@ -5,7 +5,7 @@ namespace Schuiven.Wpf.Rendering;
 
 // Places a copy of the shared cube mesh on each cell of a world.
 // Coordinates: column -> X (to the right), row -> Z (towards the camera), Y is up.
-public sealed class WorldRenderer
+public sealed class WorldRenderer : IWorldRenderer
 {
     private const double FloorThickness = 0.1;
     private readonly MeshGeometry3D _cubeMesh;
