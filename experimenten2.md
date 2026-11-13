@@ -48,8 +48,10 @@ Alles wat uitwisselbaar moet zijn, zit achter een interface:
 | `INeighbourhood` | `ChangeOneCellNeighbourhood` |
 | `IGenerator` / `IGeneratorFactory` | hill climbing, simulated annealing |
 | `IFileDialogService` | `FileDialogService` (Opslaan- en Openen-venster) |
+| `IWorldLoader` | `WorldLoader` (databank, met het lokale bestand als terugval) |
+| `IWorldRenderer`, `IAnimatedPieces` | `WorldRenderer`, `AnimatedPieces` (de 3D-weergave) |
 
-Alle objecten worden samengesteld in `App.xaml.cs` (de *composition root*) en via de constructor doorgegeven. Het dashboard kent alleen de interfaces. Een generator beschrijft zelf zijn instellingen als een lijst `GeneratorParameter`-objecten (naam, uitleg, standaardwaarde, minimum, maximum), en het dashboard toont die met een `ItemsControl` als schuifbalken, welke generator het ook is. Simulated annealing toevoegen was daardoor een nieuwe factory en één regel in `App.xaml.cs`, zonder aanpassing aan de XAML. Een nieuwe solver is één regel in de solverlijst.
+Elke klasse vraagt haar afhankelijkheden via de constructor, als interface. Samengesteld worden ze op één plaats, in `App.xaml.cs` (de *composition root*), met een DI-container (`Microsoft.Extensions.DependencyInjection`), in Project2 en in Project1. Per interface registreer ik welke klasse erbij hoort; de container leest de constructors en maakt alles in de juiste volgorde aan. Wat een instelling nodig heeft (de connection string, de grens van de evaluatie) of twee implementaties van dezelfde interface combineert (de online en de lokale werelden), wordt met een fabrieksfunctie geregistreerd. Met `ValidateOnBuild` faalt een ontbrekende registratie meteen bij het opstarten in plaats van later in de toepassing. In een eerste versie maakte `App.xaml.cs` alle objecten zelf aan met `new` (manuele dependency injection); de constructors van de klassen zijn bij de overstap naar de container niet veranderd, alleen het samenstellen. Het dashboard kent alleen de interfaces: alle `ISolver`- en `IGeneratorFactory`-registraties komen als `IEnumerable` binnen, dus een nieuwe solver of generator is één regel in `App.xaml.cs`. Een generator beschrijft zelf zijn instellingen als een lijst `GeneratorParameter`-objecten (naam, uitleg, standaardwaarde, minimum, maximum), en het dashboard toont die met een `ItemsControl` als schuifbalken, welke generator het ook is. Simulated annealing toevoegen was daardoor een nieuwe factory en één registratie, zonder aanpassing aan de XAML.
 
 ### 1.4 Reageren en stoppen
 
@@ -443,6 +445,7 @@ De belangrijkste parameter is de begintemperatuur van simulated annealing, en de
 - [HelixToolkit.Wpf](https://github.com/helix-toolkit/helix-toolkit) 3.1.2: camerabesturing in de 3D-weergave (MIT-licentie)
 - [MongoDB.Driver](https://www.nuget.org/packages/MongoDB.Driver) 3.12.0: toegang tot de databank
 - [DotNetEnv](https://www.nuget.org/packages/DotNetEnv) 3.2.0: het `.env`-bestand laden
+- [Microsoft.Extensions.DependencyInjection](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection) 11.0.0: de DI-container
 - [xUnit](https://xunit.net) 2.9.3: unit-testen
 
 Afbeeldingen en textures zijn dezelfde als in opdracht 1 (zie `experimenten.md`, hoofdstuk 7).
