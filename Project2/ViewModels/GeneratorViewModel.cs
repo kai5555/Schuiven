@@ -15,14 +15,16 @@ public class GeneratorViewModel : ViewModelBase
     private int _runCount;
     private readonly IFileDialogService _dialogs;
 
-    public GeneratorViewModel(IReadOnlyList<IGeneratorFactory> factories, IFileDialogService dialogs)
+    public GeneratorViewModel(IEnumerable<IGeneratorFactory> factories, IFileDialogService dialogs)
     {
-        if (factories.Count == 0)
+        var factoryList = factories.ToList();
+        if (factoryList.Count == 0)
             throw new ArgumentException("At least one generator is needed.", nameof(factories));
 
-        Factories = factories;
+        Factories = factoryList;
         _dialogs = dialogs;
-        _selectedFactory = factories[0];
+        _selectedFactory = factoryList[0];
+        _parameters = _selectedFactory.CreateParameters();
         _parameters = _selectedFactory.CreateParameters();
 
         StartCommand = new RelayCommand(async () => await StartAsync());

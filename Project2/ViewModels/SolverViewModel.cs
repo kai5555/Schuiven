@@ -18,9 +18,9 @@ public class SolverViewModel : ViewModelBase
     private const int DefaultMaxStates = 1_000_000;
     private const int MaxStatesCeiling = 10_000_000; // roughly 800 MB of states; more risks running out of memory
 
-    private readonly WorldLoader _worldLoader;
-    private readonly WorldRenderer _renderer;
-    private readonly AnimatedPieces _pieces;
+    private readonly IWorldLoader _worldLoader;
+    private readonly IWorldRenderer _renderer;
+    private readonly IAnimatedPieces _pieces;
     private readonly WorldTheme _theme;
     private readonly DispatcherTimer _playTimer = new();
     private readonly IFileDialogService _dialogs;
@@ -29,16 +29,17 @@ public class SolverViewModel : ViewModelBase
     private IReadOnlyList<Direction> _moves = []; // the solution found last
     private CancellationTokenSource? _cancellation;
 
-    public SolverViewModel(WorldLoader worldLoader, IReadOnlyList<ISolver> solvers,
-                           WorldRenderer renderer, AnimatedPieces pieces, WorldTheme theme,
+    public SolverViewModel(IWorldLoader worldLoader, IEnumerable<ISolver> solvers,
+                           IWorldRenderer renderer, IAnimatedPieces pieces, WorldTheme theme,
                            IFileDialogService dialogs)
     {
-        if (solvers.Count == 0)
+        var solverList = solvers.ToList();
+        if (solverList.Count == 0)
             throw new ArgumentException("At least one solver is needed.", nameof(solvers));
 
         _worldLoader = worldLoader;
-        Solvers = solvers;
-        _selectedSolver = solvers[0];
+        Solvers = solverList;
+        _selectedSolver = solverList[0];
         _renderer = renderer;
         _pieces = pieces;
         _theme = theme;
