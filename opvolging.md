@@ -52,7 +52,7 @@ Ten laatste in week 3, eventueel in een aparte branch op git
 
 - [2/2][ ] 3D-weergave van wereld (muren, dozen, rooster) en speler (geen bib voor 3D-vormen en licht)
 - [3/3][ ] bewegingsregels correct met pijltjestoetsen (1pt: bewegen, muren blokkeren; 2pt: 1 doos duwen; 3pt: geen 2 dozen tegelijk, niet buiten rooster, niet door muur, niet trekken)
-- [0,5/1][ ] win-conditie: meest rechtse kolom bereikt, ongeacht de rij
+- [0,5/1][x] win-conditie: meest rechtse kolom bereikt, ongeacht de rij
 - [2/2][ ] level herstarten en doorgaan naar volgend level; besturing en vooruitgang door de levels worden weergegeven
 - [2/2][ ] werelden uit MongoDB (schuiven/worlds) uitlezen en in volgorde van volgnummer speelbaar maken, incl. lengte en breedte van het rooster
 - [1/1][ ] databank onbereikbaar: geen crash, duidelijke melding, spel blijft bruikbaar met lokale werelden uit een bestand
