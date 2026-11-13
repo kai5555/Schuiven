@@ -29,6 +29,8 @@ De WPF-toepassing volgt het MVVM-patroon. `MainWindow.xaml` bevat enkel de layou
 
 De interface `IWorldRepository` staat in `Schuiven.Game`: het spel bepaalt *wat* het nodig heeft (een lijst werelden), en `Schuiven.Data` bepaalt *hoe* die opgehaald worden. Alle objecten worden op één plaats samengesteld, in `App.xaml.cs` (de *composition root*), en via de constructor doorgegeven (dependency injection).
 
+Na de eerste evaluatie heb ik dat uitgebreid (zie hoofdstuk 8). De ViewModel vraagt nu ook voor de andere onderdelen een interface in plaats van een concrete klasse: `IWorldLoader` voor het laden van de werelden, `IWorldRenderer` voor de vaste 3D-scène en `IAnimatedPieces` voor de bewegende speler en dozen. En `App.xaml.cs` maakt de objecten niet meer zelf aan met `new`, maar registreert ze in een DI-container (`Microsoft.Extensions.DependencyInjection`): per interface welke klasse erbij hoort. De container leest de constructors en maakt alles in de juiste volgorde aan. Wat een instelling nodig heeft, zoals de connection string, of twee implementaties van dezelfde interface combineert (de online en de lokale werelden), registreer ik met een fabrieksfunctie. Met `ValidateOnBuild` geeft een ontbrekende registratie meteen bij het opstarten een duidelijke fout, en niet pas later tijdens het spelen. De constructors van de klassen zijn daarvoor niet veranderd: ze vroegen hun afhankelijkheden al via de constructor.
+
 ### 1.3 Andere experimenten en keuzes
 
 - **Toetsenbord en MVVM.** Een `KeyBinding` in XAML werkt enkel als het element met de focus de toets niet zelf gebruikt. De sliders en de Helix-viewport gebruiken de pijltjestoetsen zelf, waardoor een pijltje een slider zou verschuiven in plaats van de speler. Daarom vang ik de toetsen op met `PreviewKeyDown` op het venster, dat de toets ziet vóór elk ander element. De code-behind vertaalt enkel een toets naar een command en bevat geen spellogica. Een volledig code-behind-vrije oplossing (met behaviors) kan ook, maar is veel omslachtiger voor hetzelfde resultaat.
@@ -356,6 +358,12 @@ De ViewModel vraagt het model enkel om een zet, en laat de stukken bewegen als d
 
 "Niet trekken" vraagt geen eigen code: een doos beweegt enkel als de speler ertegen loopt, nooit als hij ervan wegstapt. De win-conditie is een berekende eigenschap (`Player.Column == Columns - 1`), zodat ze nooit kan afwijken van de positie van de speler.
 
+Na de eerste evaluatie toont het spel het winnen ook in het speelveld zelf, en niet alleen als tekst in de zijbalk. Zodra de speler de meest rechtse kolom bereikt, faadt bovenaan het speelveld een gele banner in, in de kleur van de doelkolom: "Gewonnen!" met de uitleg dat Enter naar de volgende wereld gaat en R de wereld herstart, of "Alle werelden uitgespeeld!" na de laatste wereld. De banner verdwijnt vanzelf bij herstarten of bij een nieuwe wereld. De spellogica is daarvoor niet veranderd: de ViewModel geeft alleen door wat het model al weet (`World.IsWon` en `GameSession.IsFinished`), en de fade-in staat volledig in XAML. De banner laat muisklikken door (`IsHitTestVisible="False"`), zodat de camera ook boven de banner bestuurbaar blijft.
+
+![Winnen in een gewone wereld: de banner met uitleg](docs/experimenten/project1-gewonnen.png)
+
+![Na de laatste wereld in de lijst](docs/experimenten/project1-alles-uitgespeeld.png)
+
 ### 5.2 De unit-testen
 
 Het testproject `Schuiven.Game.Tests` verwijst enkel naar `Schuiven.Game`. Dat bewijst dat de spelregels zonder grafische omgeving en zonder databank werken. Elke test volgt het patroon *arrange, act, assert*, en een hulpklasse bouwt een wereld uit een paar regels tekst, zodat elke test de situatie meteen toont. Bijvoorbeeld:
@@ -459,4 +467,14 @@ Van de ambientCG-textures gebruik ik enkel de kleurafbeelding (`_Color.jpg`) in 
 - [HelixToolkit.Wpf](https://github.com/helix-toolkit/helix-toolkit) 3.1.2: camerabesturing (MIT-licentie)
 - [MongoDB.Driver](https://www.nuget.org/packages/MongoDB.Driver) 3.12.0: toegang tot de databank
 - [DotNetEnv](https://www.nuget.org/packages/DotNetEnv) 3.2.0: het `.env`-bestand laden
+- [Microsoft.Extensions.DependencyInjection](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection) 11.0.0: de DI-container (sinds de tweede evaluatie)
 - [xUnit](https://xunit.net) 2.9.3: unit-testen
+
+---
+
+## 8. Aanpassingen na de eerste evaluatie
+
+| Onderdeel | Wat ik aangepast heb | Waar |
+| --- | --- | --- |
+| Dependency injection, interfaces | Interfaces `IWorldLoader`, `IWorldRenderer` en `IAnimatedPieces`; samenstellen met een DI-container in plaats van met `new` | 1.2 |
+| Win-conditie | Een duidelijke melding in het speelveld bij winnen en na de laatste wereld | 5.1 |
