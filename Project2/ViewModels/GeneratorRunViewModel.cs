@@ -1,6 +1,7 @@
 ﻿using System.Windows.Input;
 using Schuiven.Generation;
 using Schuiven.Wpf.Mvvm;
+using System.Collections.ObjectModel;
 
 namespace Project2.ViewModels;
 
@@ -58,6 +59,9 @@ public class GeneratorRunViewModel : ViewModelBase
         private set => SetProperty(ref _scoreText, value);
     }
 
+    // Every progress report, for the chart; grows by one point per 25 evaluated worlds
+    public ObservableCollection<ScorePoint> History { get; } = new();
+
     // ---------- Actions ----------
 
     // Safe to call at any moment, also more than once or after the run ended
@@ -106,5 +110,6 @@ public class GeneratorRunViewModel : ViewModelBase
         string detail = report.Detail is null ? "" : $", {report.Detail.ToLowerInvariant()}";
         ProgressText = $"{report.Iteration:N0} werelden beoordeeld{restart}{detail}, {report.Elapsed:mm\\:ss}";
         ScoreText = $"Huidige score {report.CurrentScore:0.0}, beste score {report.BestScore:0.0}";
+        History.Add(new ScorePoint(report.Iteration, report.CurrentScore, report.BestScore));
     }
 }
