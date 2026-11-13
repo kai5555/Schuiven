@@ -82,21 +82,21 @@ Ten laatste in week 3, eventueel in een aparte branch op git
 
 ### 2.1. Correct gebruik GIT (15%)
 
-- [/2][ ] regelmatige commits
-- [/2][ ] zinvolle commit messages
-- [/1][ ] willekeurige commit: test build
+- [/2][x] regelmatige commits
+- [/2][x] zinvolle commit messages
+- [/1][x] willekeurige commit: test build
 
 
 ### 2.2. Architectuur (15%)
 
 Modulair, meerlagenmodel, 'Separation of concerns'
 
-- [/1][ ] Dependency injection, interfaces
-- [/1][ ] MVVM design pattern
-- [/1][ ] scheiding der lagen: solvers en generators in een eigen project, niet in de GUI en niet bij de spellogica
-- [/1][ ] uitwisselbaarheid: een nieuwe solver of generator toevoegen vereist geen (grote) aanpassingen aan het dashboard
-- [/1][ ] model van opdracht 1 hergebruikt (niet gekopieerd), minimale aanpassingen
-- [/-2][ ] connection string niet in de broncode en niet in git
+- [/1][x] Dependency injection, interfaces
+- [/1][x] MVVM design pattern
+- [/1][x] scheiding der lagen: solvers en generators in een eigen project, niet in de GUI en niet bij de spellogica
+- [/1][x] uitwisselbaarheid: een nieuwe solver of generator toevoegen vereist geen (grote) aanpassingen aan het dashboard
+- [/1][x] model van opdracht 1 hergebruikt (niet gekopieerd), minimale aanpassingen
+- [/-2][x] connection string niet in de broncode en niet in git
 
 ### 2.3. User interface, functionaliteit, UX (tot -10%) 
 
@@ -105,7 +105,7 @@ Strafpunten, max. -10
 - [][ ] Layout UI: Per grafisch element zonder toelichting of duidelijke tekst: -1  
 Geen vage knoppen, zwevende getallen, instellingen waarvan de gebruiker niet weet wat ze doen, sneltoetsen die de gebruiker niet kan raden
 - [][ ] Goede UX: Per (soort) runtime error: -2
-- [/-2][ ] dashboard reageert niet terwijl een of meerdere solvers of generators aan het werk zijn, je applicatie kan niet op elk moment direct worden gesloten
+- [/-2][x] dashboard reageert niet terwijl een of meerdere solvers of generators aan het werk zijn, je applicatie kan niet op elk moment direct worden gesloten
 
 
 ### 2.4. Tussentijdse demo: Solver (10%)
@@ -122,24 +122,24 @@ De evaluatie van dit onderdeel gebeurt tijdens het labo en is finaal.
 
 ### 2.5. Goede werking - snelheid - bugs (30%)
 
-- [/3][ ] solver: minstens één zoekalgoritme uit de les (of variant) geeft een oplossing terug als een reeks van zetten met minstens de rekentijd; instelbare grens (max. rekentijd of max. aantal toestanden) zonder blokkeren of crashen
-- [/2][ ] generator: local search-algoritme uit de les met eigen voorstelling, buurfunctie en acceptatieregel; gegenereerde werelden zijn altijd oplosbaar
-- [/1][ ] evaluatiefunctie voor "moeilijkheid" bestaande uit meer dan één meetwaarde
-- [/1][ ] belangrijke parameters van de generator zijn instelbaar (bv. aantal herstarts, starttemperatuur, afkoelschema) via de GUI
-- [/2][ ] dashboard: één of meerdere parallelle generators starten en op elk moment netjes stoppen, met verschillende algoritmes of instellingen via de GUI te kiezen
-- [/2][ ] vooruitgang van elke generator opvolgen (huidige en beste score, aantal iteraties, verstreken tijd; eventueel als grafiek)
-- [/2][ ] overzicht van gevonden werelden met score, gebruikte generator en instellingen, lengte van de oplossing (eventueel extra eigenschappen uit de evaluatiefunctie)
-- [/1][ ] gevonden wereld selecteren, bekijken en de oplossing ervan visualiseren
-- [/1][ ] gevonden werelden bewaren (bv. in een bestand) en later opnieuw laden of spelen
-- [/2][ ] extra's (bijvoorbeeld: meer solvers/generators dan minimaal gevraagd, grafieken van de vooruitgang, resultaten vergelijken naast elkaar, gegenereerde werelden spelen in de 3D-toepassing van opdracht 1, ....)
+- [/3][x] solver: minstens één zoekalgoritme uit de les (of variant) geeft een oplossing terug als een reeks van zetten met minstens de rekentijd; instelbare grens (max. rekentijd or max. aantal toestanden) zonder blokkeren of crashen
+- [/2][x] generator: local search-algoritme uit de les met eigen voorstelling, buurfunctie en acceptatieregel; gegenereerde werelden zijn altijd oplosbaar
+- [/1][x] evaluatiefunctie voor "moeilijkheid" bestaande uit meer dan één meetwaarde
+- [/1][x] belangrijke parameters van de generator zijn instelbaar (bv. aantal herstarts, starttemperatuur, afkoelschema) via de GUI
+- [/2][x] dashboard: één of meerdere parallelle generators starten en op elk moment netjes stoppen, met verschillende algoritmes of instellingen via de GUI te kiezen
+- [/2][x] vooruitgang van elke generator opvolgen (huidige en beste score, aantal iteraties, verstreken tijd; eventueel als grafiek)
+- [/2][x] overzicht van gevonden werelden met score, gebruikte generator en instellingen, lengte van de oplossing (eventueel extra eigenschappen uit de evaluatiefunctie)
+- [/1][x] gevonden wereld selecteren, bekijken en de oplossing ervan visualiseren
+- [/1][x] gevonden werelden bewaren (bv. in een bestand) en later opnieuw laden of spelen
+- [/2][x] extra's (bijvoorbeeld: meer solvers/generators dan minimaal gevraagd, grafieken van de vooruitgang, resultaten vergelijken naast elkaar, gegenereerde werelden spelen in de 3D-toepassing van opdracht 1, ....)
 
 
 ### 2.6. Experimentatie en rapportering (30%)
 
-- [/2][ ] Algemene beschrijving en vormen van experimentatie die hieronder niet vermeld worden
-- [/1][ ] Model en toestandsvoorstelling: hoe heb je het model van opdracht 1 hergebruikt? Pas je het model aan of gebruik je een omzetfunctie? Hoe maak je een toestand compact, snel vergelijkbaar en hashbaar?
-- [/3][ ] Solvers: vergelijking van minstens twee zoekalgoritmes of varianten (bv. heuristieken voor A*, met/zonder knippen van gekende toestanden). Rekentijd, aantal bekeken toestanden, geheugengebruik en lengte van de oplossing voor de werelden uit de databank, in tabelvorm en besproken.
-- [/3][ ] Generators: vergelijking van minstens twee local search-algoritmes of één algoritme met significant verschillende instellingen. Hoe snel wordt een goede wereld gevonden? Hoe vaak blijft het vastzitten in een lokaal optimum? Welk effect hebben de parameters? Welke buurfuncties heb je uitgeprobeerd? Onderbouwd met metingen (tabellen, grafieken).
-- [/3][ ] Evaluatiefunctie: hoe meet je "moeilijkheid", welke alternatieven heb je uitgeprobeerd en waarom koos je voor je uiteindelijke versie? Toon enkele gegenereerde werelden en bespreek of ze echt moeilijk zijn (screenshots).
-- [/1][ ] Bronvermelding
-- [/1][ ] Professionele stijl
+- [/2][x] Algemene beschrijving en vormen van experimentatie die hieronder niet vermeld worden
+- [/1][x] Model en toestandsvoorstelling: hoe heb je het model van opdracht 1 hergebruikt? Pas je het model aan of gebruik je een omzetfunctie? Hoe maak je een toestand compact, snel vergelijkbaar en hashbaar?
+- [/3][x] Solvers: vergelijking van minstens twee zoekalgoritmes of varianten (bv. heuristieken voor A*, met/zonder knippen van gekende toestanden). Rekentijd, aantal bekeken toestanden, geheugengebruik en lengte van de oplossing voor de werelden uit de databank, in tabelvorm en besproken.
+- [/3][x] Generators: vergelijking van minstens twee local search-algoritmes of één algoritme met significant verschillende instellingen. Hoe snel wordt een goede wereld gevonden? Hoe vaak blijft het vastzitten in een lokaal optimum? Welk effect hebben de parameters? Welke buurfuncties heb je uitgeprobeerd? Onderbouwd met metingen (tabellen, grafieken).
+- [/3][x] Evaluatiefunctie: hoe meet je "moeilijkheid", welke alternatieven heb je uitgeprobeerd en waarom koos je voor je uiteindelijke versie? Toon enkele gegenereerde werelden en bespreek of ze echt moeilijk zijn (screenshots).
+- [/1][x] Bronvermelding
+- [/1][x] Professionele stijl
