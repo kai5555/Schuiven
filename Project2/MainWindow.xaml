@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helix="http://helix-toolkit.org/wpf"
+        xmlns:controls="clr-namespace:Project2.Controls"
         Title="Schuiven: solver en generator" Height="720" Width="1150">
     <TabControl SelectedIndex="{Binding SelectedTab}">
         <TabItem Header="Solver">
@@ -171,6 +172,10 @@
                                                 <TextBlock Text="{Binding StatusText}"/>
                                                 <TextBlock Text="{Binding ProgressText}"/>
                                                 <TextBlock Text="{Binding ScoreText}"/>
+                                                <controls:ScoreChart Points="{Binding History}" Height="90" Margin="0,4,0,0"
+                                                                     ToolTip="Verloop van de score per beoordeelde wereld"/>
+                                                <TextBlock FontSize="11" Foreground="Gray"
+                                                           Text="Grijs: score van de huidige wereld · oranje: beste score tot nu toe · horizontaal: aantal beoordeelde werelden"/>
                                                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
                                                            FontSize="11" Foreground="Gray"/>
                                             </StackPanel>
