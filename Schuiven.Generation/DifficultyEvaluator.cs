@@ -18,14 +18,15 @@ public sealed record Evaluation(
     public bool IsSolvable => Outcome == SolverOutcome.Solved;
 }
 
-// How much each measurement counts in the score; the defaults are the first version (experiment G1)
+// How much each measurement counts in the score.
+// The defaults are the chosen evaluation function after experiments G1 to G11 (see the report).
 public sealed record EvaluationWeights(
     double Moves = 1,
-    double Pushes = 3,
+    double Pushes = 1,
     double Search = 10,
-    double DistinctBoxes = 0,
-    double Detour = 0,
-    double UnusedBoxes = 0); // a penalty: subtracted from the score
+    double DistinctBoxes = 3,
+    double Detour = 2,
+    double UnusedBoxes = 3); // a penalty: subtracted from the score
 
 public interface IEvaluator
 {

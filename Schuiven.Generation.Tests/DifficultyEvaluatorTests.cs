@@ -28,8 +28,8 @@ public class DifficultyEvaluatorTests
             "##..");
         var moves = new[] { Direction.Right, Direction.Right, Direction.Down, Direction.Right };
         var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 100),
-                                                Limits, new EvaluationWeights());
-
+                                                Limits, new EvaluationWeights(Moves: 1, Pushes: 3, Search: 10,
+                                                    DistinctBoxes: 0, Detour: 0, UnusedBoxes: 0));
         var evaluation = evaluator.Evaluate(candidate);
 
         Assert.Equal(4, evaluation.Moves);
@@ -45,7 +45,7 @@ public class DifficultyEvaluatorTests
             "##..");
         var moves = new[] { Direction.Right, Direction.Right, Direction.Down, Direction.Right };
         var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 100),
-                                                Limits, new EvaluationWeights(Moves: 0, Pushes: 1, Search: 0));
+                                                Limits, new EvaluationWeights(Moves: 0, Pushes: 1, Search: 0, DistinctBoxes: 0, Detour: 0, UnusedBoxes: 0));
 
         Assert.Equal(2, evaluator.Evaluate(candidate).Score, 6); // only the pushes count
     }
@@ -122,7 +122,7 @@ public class DifficultyEvaluatorTests
             "..B..");
         var moves = new[] { Direction.Right, Direction.Down, Direction.Right,
                             Direction.Right, Direction.Up, Direction.Right };
-        var weights = new EvaluationWeights(Moves: 0, Pushes: 0, Search: 0, DistinctBoxes: 10, Detour: 1);
+        var weights = new EvaluationWeights(Moves: 0, Pushes: 0, Search: 0, DistinctBoxes: 10, Detour: 1, UnusedBoxes: 0);
         var evaluator = new DifficultyEvaluator(new FixedSolver(SolverOutcome.Solved, moves, 1), Limits, weights);
 
         var evaluation = evaluator.Evaluate(candidate);
@@ -146,7 +146,8 @@ public class DifficultyEvaluatorTests
     public void UnusedBoxes_AreCountedAndSubtracted()
     {
         var evaluator = new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()), Limits,
-                                                new EvaluationWeights(Moves: 1, Pushes: 0, Search: 0, UnusedBoxes: 1));
+                                                new EvaluationWeights(Moves: 1, Pushes: 0, Search: 0,
+                                                    DistinctBoxes: 0, Detour: 0, UnusedBoxes: 1));
 
         var evaluation = evaluator.Evaluate(Candidate.Parse(
             "P...",
@@ -161,7 +162,8 @@ public class DifficultyEvaluatorTests
     public void Penalty_NeverDropsASolvableWorldToZero()
     {
         var evaluator = new DifficultyEvaluator(new AStarSolver(new WallDistanceHeuristic()), Limits,
-                                                new EvaluationWeights(Moves: 1, Pushes: 0, Search: 0, UnusedBoxes: 10));
+                                                new EvaluationWeights(Moves: 1, Pushes: 0, Search: 0,
+                                                    DistinctBoxes: 0, Detour: 0, UnusedBoxes: 10));
 
         var evaluation = evaluator.Evaluate(Candidate.Parse(
             "P...",
