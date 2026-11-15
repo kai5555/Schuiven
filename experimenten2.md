@@ -1,6 +1,6 @@
 # Experimenten en verslag: opdracht 2
 
-Dit verslag beschrijft hoe ik werelden laat oplossen en genereren, en welke experimenten ik daarbij heb gedaan. Elk experiment volgt hetzelfde patroon als in opdracht 1: wat ik heb ingesteld, wat ik zag (met een screenshot of tabel) en hoe ik dat verklaar. Alle screenshots staan in `docs/experimenten2/`, de gegenereerde werelden als JSON in `docs/experimenten2/werelden/`. Die bestanden kan je in het tabblad Solver of in Project1 laden en spelen.
+Dit verslag beschrijft hoe ik werelden laat oplossen en genereren en welke experimenten ik daarbij heb gedaan. Elk experiment volgt hetzelfde patroon als in opdracht 1: wat ik heb ingesteld, wat ik zag (met een screenshot of tabel) en hoe ik dat verklaar. Alle screenshots staan in `docs/experimenten2/`, de gegenereerde werelden als JSON in `docs/experimenten2/werelden/`. Die bestanden kan je in het tabblad Solver of in Project1 laden en spelen.
 
 De experimenten hebben een code: **S** voor solvers, **M** voor geheugen en **G** voor generators. Tenzij anders vermeld gebruiken de generatorexperimenten **seed 42**, zodat ze eerlijk te vergelijken zijn: met dezelfde seed maakt een generator exact dezelfde keuzes.
 
@@ -13,7 +13,7 @@ De experimenten hebben een code: **S** voor solvers, **M** voor geheugen en **G*
 `Project2` is een dashboard met twee tabbladen.
 
 - **Solver.** Kies een wereld (uit MongoDB, uit het lokale bestand of uit een bewaard bestand met gegenereerde werelden), een solver en een grens (maximaal aantal bekeken toestanden en maximale rekentijd). Het resultaat toont de rekentijd, het aantal bekeken en bewaarde toestanden, het toegewezen geheugen en de lengte van de oplossing. De oplossing kan je zet per zet of automatisch afspelen in dezelfde 3D-weergave als in opdracht 1.
-- **Generator.** Kies een generator, stel zijn parameters en de gewichten van de evaluatiefunctie in met schuifbalken, en start. Elke start is een aparte run met een eigen vooruitgang (beoordeelde werelden, herstart of temperatuur, huidige en beste score, verstreken tijd), een eigen grafiek en een eigen Stop-knop. Meerdere runs lopen tegelijk. Gevonden werelden komen in een overzicht met score, meetwaarden, generator en instellingen. Van daaruit kan je een wereld openen in de solver, of bewaren in een bestand.
+- **Generator.** Kies een generator, stel zijn parameters en de gewichten van de evaluatiefunctie in met schuifbalken en start. Elke start is een aparte run met een eigen vooruitgang (beoordeelde werelden, herstart of temperatuur, huidige en beste score, verstreken tijd), een eigen grafiek en een eigen Stop-knop. Meerdere runs lopen tegelijk. Gevonden werelden komen in een overzicht met score, meetwaarden, generator en instellingen. Van daaruit kan je een wereld openen in de solver, of bewaren in een bestand.
 
 Als extra kan `Project1`, het 3D-spel van opdracht 1, bewaarde werelden laden en spelen met de pijltjestoetsen.
 
@@ -26,7 +26,7 @@ Als extra kan `Project1`, het 3D-spel van opdracht 1, bewaarde werelden laden en
 | Project | Inhoud | Afhankelijk van |
 | --- | --- | --- |
 | `Schuiven.Game` | Spelregels van opdracht 1 (`World`, `WorldParser`, `GameSession`, ...) | niets |
-| `Schuiven.Data` | Werelden laden uit MongoDB of uit een JSON-bestand, en bewaren in een JSON-bestand | `Schuiven.Game` |
+| `Schuiven.Data` | Werelden laden uit MongoDB of uit een JSON-bestand en bewaren in een JSON-bestand | `Schuiven.Game` |
 | `Schuiven.Solving` | `SolverState`, `SolverGrid`, BFS, A* en de heuristieken | `Schuiven.Game` |
 | `Schuiven.Generation` | `Candidate`, buurfunctie, evaluatiefunctie, hill climbing en simulated annealing | `Schuiven.Game`, `Schuiven.Solving` |
 | `Schuiven.Wpf` | Gedeelde WPF-code: 3D-weergave, thema's, MVVM-basisklassen, bestandsdialoog, cultuur | `Schuiven.Game` |
@@ -57,7 +57,7 @@ Elke klasse vraagt haar afhankelijkheden via de constructor, als interface. Ze w
 
 ### 1.4 Reageren en stoppen
 
-Een solver of generator draait met `Task.Run` op een achtergrondthread. Elke run heeft een eigen `CancellationTokenSource`; de Stop-knop annuleert die, en de solver of generator controleert het token in zijn lus. Een gestopte generator geeft de beste wereld tot dan terug. De vooruitgang komt via `Progress<T>`, dat op de UI-thread gemaakt is en daarom zijn meldingen ook daar aflevert. Het dashboard blijft zo altijd bruikbaar, en de toepassing kan op elk moment gesloten worden (de threads van `Task.Run` zijn achtergrondthreads).
+Een solver of generator draait met `Task.Run` op een achtergrondthread. Elke run heeft een eigen `CancellationTokenSource`; de Stop-knop annuleert die en de solver of generator controleert het token in zijn lus. Een gestopte generator geeft de beste wereld tot dan terug. De vooruitgang komt via `Progress<T>`, dat op de UI-thread gemaakt is en daarom zijn meldingen ook daar aflevert. Het dashboard blijft zo altijd bruikbaar en de toepassing kan op elk moment gesloten worden (de threads van `Task.Run` zijn achtergrondthreads).
 
 ### 1.5 Unit-testen
 
@@ -86,7 +86,7 @@ Alle testen slagen (73 in `Schuiven.Solving.Tests`, 36 in `Schuiven.Generation.T
 
   *Figuur 3: Bewaren en laden: een gegenereerde wereld gespeeld en gewonnen in Project1.*
 
-- **Getallen in Nederlandse opmaak.** Tekst die in C# opgebouwd wordt (`$"{x:N0}"`) volgt de regio-instelling van Windows, maar WPF-bindings met `StringFormat` gebruiken altijd en-US. Op mijn laptop gaf dat `387,538` in de solver en `127,6` in de tabel. `UiCulture.Apply()` zet nu voor beide toepassingen `nl-BE`, voor C# (`CultureInfo.CurrentCulture`) en voor WPF (`FrameworkElement.LanguageProperty.OverrideMetadata`). De eerste versie riep dat aan in `OnStartup`, een `async void`-methode. Resultaat: de tabel was juist, maar de solver niet. Sinds .NET 4.6 reist `CurrentCulture` mee in de *execution context*, en een wijziging binnen een async methode wordt teruggedraaid zodra die methode terugkeert naar haar aanroeper. De oproep staat nu in de constructor van `App`, die synchroon is.
+- **Getallen in Nederlandse opmaak.** Tekst die in C# opgebouwd wordt (`$"{x:N0}"`) volgt de regio-instelling van Windows, maar WPF-bindings met `StringFormat` gebruiken altijd en-US. Op mijn laptop gaf dat `387,538` in de solver en `127,6` in de tabel. `UiCulture.Apply()` zet nu voor beide toepassingen `nl-BE`, voor C# (`CultureInfo.CurrentCulture`) en voor WPF (`FrameworkElement.LanguageProperty.OverrideMetadata`). De eerste versie riep dat aan in `OnStartup`, een `async void`-methode. Resultaat: de tabel was juist, maar de solver niet. Sinds .NET 4.6 reist `CurrentCulture` mee in de *execution context* en een wijziging binnen een async methode wordt teruggedraaid zodra die methode terugkeert naar haar aanroeper. De oproep staat nu in de constructor van `App`, die synchroon is.
 
   ![Halve opmaak: de tabel is juist (127,6), de tekst nog niet (3,065)](docs/experimenten2/opmaak-async-generator.png)
 
@@ -101,9 +101,9 @@ Alle testen slagen (73 in `Schuiven.Solving.Tests`, 36 in `Schuiven.Generation.T
 
 ### 2.1 Het model van opdracht 1 hergebruiken
 
-Ik heb het model (`Schuiven.Game`) niet aangepast voor de solver, maar een **omzetfunctie** gebruikt: `SolverGrid` leest 1 keer een `World` uit en zet die om naar een voorstelling die geschikt is om te zoeken. De spelregels staan daardoor twee keer in code (`World.TryMove` en `SolverGrid.TryMove`), maar de testen bewaken dat ze gelijk zijn: elke oplossing van de solver wordt afgespeeld op het echte `World`, en geen enkele zet mag geweigerd worden.
+Ik heb het model (`Schuiven.Game`) niet aangepast voor de solver, maar een **omzetfunctie** gebruikt: `SolverGrid` leest 1 keer een `World` uit en zet die om naar een voorstelling die geschikt is om te zoeken. De spelregels staan daardoor twee keer in code (`World.TryMove` en `SolverGrid.TryMove`), maar de testen bewaken dat ze gelijk zijn: elke oplossing van de solver wordt afgespeeld op het echte `World` en geen enkele zet mag geweigerd worden.
 
-Waarom niet gewoon `World` gebruiken? `World` is een klasse met een lijst dozen, gemaakt om 1 spel te spelen. Een solver maakt miljoenen toestanden aan, bewaart ze in een `Dictionary` en vergelijkt ze. Met `World` zou elke toestand een kopie van een object met een lijst vragen, en vergelijken of hashen zou door die lijst moeten lopen.
+Waarom niet gewoon `World` gebruiken? `World` is een klasse met een lijst dozen, gemaakt om 1 spel te spelen. Een solver maakt miljoenen toestanden aan, bewaart ze in een `Dictionary` en vergelijkt ze. Met `World` zou elke toestand een kopie van een object met een lijst vragen en vergelijken of hashen zou door die lijst moeten lopen.
 
 ### 2.2 Een compacte toestand
 
@@ -168,7 +168,7 @@ Gemeten met `DatabaseWorldsTests` op alle oplosbare databankwerelden. De rekenti
 - **Het aantal dozen voorspelt het werk niet.** Omweg (41 dozen) kost BFS 1 993 toestanden, Pakhuis (8 dozen) 387 538. Wat telt, is hoeveel verschillende duwen mogelijk zijn voor de speler het doel haalt. De lengte voorspelt het ook niet: Dozenzee heeft de langste oplossing (72 zetten) maar minder toestanden dan Overvol (39 zetten), omdat de dozen er zo dicht staan dat er weinig keuze is.
 - **Open werelden: A\* wint enorm.** AP gaat van 692 745 naar 292 toestanden. A* volgt het vrije pad naar rechts in plaats van eerst alle duwen in de buurt te proberen. Kennismaking: 16 toestanden = 15 zetten + de start, dus A* gaat rechtstreeks naar het doel.
 - **Muren: de loopafstand wint.** In Pakhuis, met lange muren en smalle doorgangen, trekt "kolommen tellen" A* recht tegen een muur aan. De loopafstand kent de doorgangen: van 12 527 naar 323 toestanden. Ook Sluis en Doolhof winnen.
-- **Dozen: A\* verliest.** In Dozenzee komt de omweg door dozen, en die negeren beide heuristieken. A* bekijkt 40 % minder toestanden dan BFS, maar is toch 21 % trager, omdat een toestand bij A* ongeveer 1,3 µs kost tegenover 0,64 µs bij BFS (priority queue, een extra `HashSet`, de kost per toestand bijhouden).
+- **Dozen: A\* verliest.** In Dozenzee komt de omweg door dozen en die negeren beide heuristieken. A* bekijkt 40 % minder toestanden dan BFS, maar is toch 21 % trager, omdat een toestand bij A* ongeveer 1,3 µs kost tegenover 0,64 µs bij BFS (priority queue, een extra `HashSet`, de kost per toestand bijhouden).
 - **Een betere schatting garandeert niet altijd minder werk.** In Overvol bekijkt de loopafstand 97 toestanden meer dan de kolommen (0,1 %). Bij gelijke *f*-waarden haalt de priority queue de toestanden in een andere volgorde op.
 
 ### 3.3 Geheugengebruik (M1)
@@ -213,7 +213,7 @@ Geheugen per bewaarde toestand (toegewezen bytes gedeeld door bewaarde toestande
 **Bespreking**
 
 - **BFS bewaart veel meer dan het bekijkt.** Bij AP heeft BFS 692 745 toestanden bekeken, maar 1 530 717 bewaard. Toen het doel gevonden werd, stond dus meer dan de helft van het geheugen in de wachtrij: toestanden die gevonden maar nooit bekeken zijn. De rand van een breedte-eerst zoektocht groeit met elke stap.
-- **A\* gebruikt meer geheugen per toestand**, ongeveer 1,2 tot 1,8 keer zoveel. Een toestand staat bij A* in drie structuren: de dictionary met de beste kost en de weg terug, de set van al uitgewerkte toestanden, en de priority queue (soms meer dan eens). BFS heeft 1 dictionary en een gewone queue.
+- **A\* gebruikt meer geheugen per toestand**, ongeveer 1,2 tot 1,8 keer zoveel. Een toestand staat bij A* in drie structuren: de dictionary met de beste kost en de weg terug, de set van al uitgewerkte toestanden en de priority queue (soms meer dan eens). BFS heeft 1 dictionary en een gewone queue.
 - **Toch wint A\* ruim in totaal**, omdat het veel minder toestanden bewaart: bij AP 0,2 MB tegenover 511,6 MB. Bij Dozenzee, waar de heuristiek weinig helpt, is het verschil klein (81,5 tegenover 108,1 MB).
 - **De bytes per toestand schommelen** (bij BFS 222 tot 350 B), omdat een dictionary in sprongen groeit. AP valt net na een vergroting.
 - **Gevolg voor de grens.** Met de standaardgrens van 1 000 000 bekeken toestanden kan BFS ongeveer 2 miljoen toestanden bewaren, dus enkele honderden MB. Daarom is het aantal toestanden een zinvolle grens, naast de rekentijd.
@@ -234,14 +234,14 @@ Geheugen per bewaarde toestand (toegewezen bytes gedeeld door bewaarde toestande
 
 *Figuur 10: S4: de melding voor "Onoplosbaar" in het tabblad Solver.*
 
-In "Onoplosbaar" zit de speler linksboven opgesloten. De twee dozen in de afsluitende rij helpen niet: onder de ene staat nog een doos (twee tegelijk duwen mag niet), en boven de andere staat een muur (de speler kan er niet achter gaan staan).
+In "Onoplosbaar" zit de speler linksboven opgesloten. De twee dozen in de afsluitende rij helpen niet: onder de ene staat nog een doos (twee tegelijk duwen mag niet) en boven de andere staat een muur (de speler kan er niet achter gaan staan).
 
 - **Bewijzen kost altijd alles.** Om te weten dat er geen oplossing is, moet elke solver elke bereikbare toestand geprobeerd hebben. De volgorde maakt dan niet uit, dus komen alle drie op hetzelfde aantal. Een heuristiek helpt niet om onoplosbaarheid sneller vast te stellen; A* is hier zelfs iets trager door zijn hogere kost per toestand.
 - **De test eist `NoSolution`, niet `LimitReached`:** stoppen aan de grens is geen bewijs.
 
 ### 3.5 Besluit over de solvers
 
-A* met de loopafstand rond de muren is de beste keuze voor dit spel: altijd een kortste oplossing, en in werelden met muren honderden tot duizenden keren minder toestanden en geheugen dan BFS. Alleen waar dozen de omweg veroorzaken, wint BFS door zijn lagere kost per toestand. Daarom gebruikt de generator A* met de loopafstand om duizenden kandidaten te beoordelen.
+A* met de loopafstand rond de muren is de beste keuze voor dit spel: altijd een kortste oplossing en in werelden met muren honderden tot duizenden keren minder toestanden en geheugen dan BFS. Alleen waar dozen de omweg veroorzaken, wint BFS door zijn lagere kost per toestand. Daarom gebruikt de generator A* met de loopafstand om duizenden kandidaten te beoordelen.
 
 ---
 
@@ -300,7 +300,7 @@ Ik ben vertrokken van drie meetwaarden en heb na elk experiment bijgestuurd wat 
 | Verschillende dozen | 7–19 | 3 | 21–57 |
 | Omweg | 12–24 | 2 | 24–48 |
 
-Dat werkte: geen enkele meetwaarde haalde meer dan 25 % van de score. Maar de generator voegt zelf dozen toe. In de gevonden wereld, geopend in het tabblad Solver, telde ik 36 dozen; de oplossing duwt er 14, dus 22 worden nooit geduwd. Een minder volle startwereld (G10) loste dat niet op: van ongeveer 7 dozen bij de start naar 22 op het einde, waarvan 16 ongebruikt. Elke extra doos kan de oplossing een beetje langer maken, en niets houdt de generator tegen.
+Dat werkte: geen enkele meetwaarde haalde meer dan 25 % van de score. Maar de generator voegt zelf dozen toe. In de gevonden wereld, geopend in het tabblad Solver, telde ik 36 dozen; de oplossing duwt er 14, dus 22 worden nooit geduwd. Een minder volle startwereld (G10) loste dat niet op: van ongeveer 7 dozen bij de start naar 22 op het einde, waarvan 16 ongebruikt. Elke extra doos kan de oplossing een beetje langer maken en niets houdt de generator tegen.
 
 ![G9: in evenwicht, maar vol overbodige dozen](docs/experimenten2/g9-wereld.png)
 
@@ -316,9 +316,9 @@ Dat werkte: geen enkele meetwaarde haalde meer dan 25 % van de score. Maar de ge
 | Verschillende geduwde dozen | 14 | 17 |
 | Grootste aandeel in de score | 25 % | 29 % (omweg) |
 
-De rommel verdween grotendeels, en de andere meetwaarden werden niet slechter maar beter. De straf dwingt de generator om dozen alleen te zetten waar ze de weg echt versperren. Wel steeg het aantal muren van 28 naar 40: de generator bouwt nu gangen in plaats van rommel. Muren straf ik niet af, omdat een muur die de weg vormt geen rommel is.
+De rommel verdween grotendeels en de andere meetwaarden werden niet slechter maar beter. De straf dwingt de generator om dozen alleen te zetten waar ze de weg echt versperren. Wel steeg het aantal muren van 28 naar 40: de generator bouwt nu gangen in plaats van rommel. Muren straf ik niet af, omdat een muur die de weg vormt geen rommel is.
 
-![G11: minder dozen, en die er staan doen ertoe](docs/experimenten2/g11-wereld.png)
+![G11: minder dozen en die er staan doen ertoe](docs/experimenten2/g11-wereld.png)
 
 *Figuur 14: G11: de beste wereld met de strafterm voor ongebruikte dozen (1 / 1 / 10 / 3 / 2 / 3): 22 dozen, waarvan 5 ongebruikt.*
 
@@ -326,7 +326,7 @@ De rommel verdween grotendeels, en de andere meetwaarden werden niet slechter ma
 
 > **score = 1 × zetten + 1 × duwen + 10 × log10(toestanden) + 3 × verschillende geduwde dozen + 2 × omweg − 3 × ongebruikte dozen**
 >
-> met 0 voor een wereld die de solver niet (binnen de grens) oplost, en minstens 0,1 voor een oplosbare wereld.
+> met 0 voor een wereld die de solver niet (binnen de grens) oplost en minstens 0,1 voor een oplosbare wereld.
 
 Dit zijn ook de standaardwaarden in het dashboard. Per term:
 
@@ -339,14 +339,14 @@ Dit zijn ook de standaardwaarden in het dashboard. Per term:
 
 ### 4.4 Zijn de gegenereerde werelden echt moeilijk?
 
-De beste wereld, uit G13 (hoofdstuk 5.4), heeft een oplossing van 59 zetten waarin 24 verschillende dozen geduwd moeten worden, met 41 zetten omweg en 193 740 toestanden voor A*. Ter vergelijking: de moeilijkste databankwereld voor A* (Dozenzee) vraagt 248 803 toestanden, en de meeste databankwerelden minder dan 1 000.
+De beste wereld, uit G13 (hoofdstuk 5.4), heeft een oplossing van 59 zetten waarin 24 verschillende dozen geduwd moeten worden, met 41 zetten omweg en 193 740 toestanden voor A*. Ter vergelijking: de moeilijkste databankwereld voor A* (Dozenzee) vraagt 248 803 toestanden en de meeste databankwerelden minder dan 1 000.
 
 ![G13: de beste gegenereerde wereld (score 304,9)](docs/experimenten2/g13-wereld.png)
 
 *Figuur 15: G13: de beste gegenereerde wereld, simulated annealing 5 → 1 met de gekozen evaluatiefunctie (score 304,9).*
 
-- **Voor een algoritme: ja.** Ze vragen A* bijna 200 000 toestanden, BFS nog veel meer, en een kortste oplossing is twee tot vier keer langer dan de 15 zetten van een lege wereld.
-- **Voor een mens: deels.** Er zijn echte gangen en versperringen, en weinig overbodige stukken. Maar het blijft een willekeurig ogend rooster zonder een duidelijk "idee" zoals bij de handgemaakte werelden (Sluis, Pakhuis). De evaluatie meet moeilijkheid voor een solver, en dat is niet hetzelfde als een puzzel die een mens interessant vindt: een mens kijkt vooruit en ziet patronen, een solver probeert alles.
+- **Voor een algoritme: ja.** Ze vragen A* bijna 200 000 toestanden, BFS nog veel meer en een kortste oplossing is twee tot vier keer langer dan de 15 zetten van een lege wereld.
+- **Voor een mens: deels.** Er zijn echte gangen en versperringen en weinig overbodige stukken. Maar het blijft een willekeurig ogend rooster zonder een duidelijk "idee" zoals bij de handgemaakte werelden (Sluis, Pakhuis). De evaluatie meet moeilijkheid voor een solver en dat is niet hetzelfde als een puzzel die een mens interessant vindt: een mens kijkt vooruit en ziet patronen, een solver probeert alles.
 - **Het zoekwerk heeft een plafond.** In bijna alle runs vanaf G3 zit het zoekwerk vlak onder de grens van 200 000 toestanden, dus maakt die term tussen moeilijke werelden geen onderscheid meer. Een hogere grens zou de evaluatie trager maken (zie de rekentijd van G3).
 
 ---
@@ -356,7 +356,7 @@ De beste wereld, uit G13 (hoofdstuk 5.4), heeft een oplossing van 59 zetten waar
 ### 5.1 Voorstelling, buurfunctie en acceptatieregels
 
 - **Voorstelling:** een `Candidate` (hoofdstuk 2.3). Een willekeurige startwereld krijgt per vakje een kans op een muur (standaard 20 %) en op een doos (10 %).
-- **Buurfunctie:** `ChangeOneCellNeighbourhood` kiest 1 willekeurig vakje (nooit het startvakje van de speler) en maakt er een van de twee andere soorten van: leeg → muur of doos, muur → leeg of doos, doos → leeg of muur. Zo kan elke wereld elke andere wereld bereiken, en is een buur een kleine stap: de score van een buur ligt meestal dicht bij die van de huidige wereld.
+- **Buurfunctie:** `ChangeOneCellNeighbourhood` kiest 1 willekeurig vakje (nooit het startvakje van de speler) en maakt er een van de twee andere soorten van: leeg → muur of doos, muur → leeg of doos, doos → leeg of muur. Zo kan elke wereld elke andere wereld bereiken en is een buur een kleine stap: de score van een buur ligt meestal dicht bij die van de huidige wereld.
 - **Hill climbing (first-choice, met random restart):** probeer willekeurige buren en neem de eerste die beter scoort. Is geen van *n* buren beter (standaard 100), dan zit hij op een lokaal maximum en begint hij opnieuw met een nieuwe willekeurige wereld.
 - **Simulated annealing:** probeer een willekeurige buur. Een betere wordt altijd aanvaard, een slechtere met kans e^(Δ/T). De temperatuur *T* daalt geometrisch van een begin- naar een eindtemperatuur. Eerst zwerft de zoektocht vrij en ontsnapt hij aan lokale maxima, op het einde aanvaardt hij bijna alleen nog verbeteringen.
 - **Instelbaar in het dashboard:** herstarts, buren per stap, aantal stappen, begin- en eindtemperatuur, startwereld (% muren, % dozen), seed (0 = willekeurig) en de zes gewichten.
@@ -379,19 +379,19 @@ Zelfde gewichten (1 / 0 / 10 / 10 / 3) en seed 42.
 
 ![G6: te warm, de huidige wereld eindigt op score 0](docs/experimenten2/g6-generator.png)
 
-*Figuur 16: G6: simulated annealing 100 → 1 met de oude acceptatieregel; de huidige wereld eindigt op score 0.*
+*Figuur 16: G6: simulated annealing 100 → 1 met de oude acceptatieregel. Links onder "3. Vooruitgang": huidige score 0.0 op het einde (een onoplosbare wereld), beste score maar 141.1. In het overzicht staat alleen de beste wereld; een onoplosbare wereld wordt nooit bewaard.*
 
-- **G6: een ontwerpfout gevonden.** Bij temperatuur 100 aanvaardt simulated annealing een buur die 10 punten slechter is nog met kans e^(−10/100) ≈ 90 %. Hij zwierf zo naar onoplosbare werelden (score 0) en raakte daar niet meer weg: naast een onoplosbare wereld liggen vooral andere onoplosbare werelden met dezelfde score 0, en een gelijke buur wordt altijd aanvaard. Hij dwaalde rond op een vlakte van nullen, ook toen het al koud was. Dat ging snel (25 s), omdat de solver een ingesloten speler snel als onoplosbaar herkent.
+- **G6: een ontwerpfout gevonden.** Bij temperatuur 100 aanvaardt simulated annealing een buur die 10 punten slechter is nog met kans e^(−10/100) ≈ 90 %. Hij zwierf zo naar onoplosbare werelden (score 0) en raakte daar niet meer weg: naast een onoplosbare wereld liggen vooral andere onoplosbare werelden met dezelfde score 0 en een gelijke buur wordt altijd aanvaard. Hij dwaalde rond op een vlakte van nullen, ook toen het al koud was. Dat ging snel (25 s), omdat de solver een ingesloten speler snel als onoplosbaar herkent.
 - **De oplossing:** simulated annealing aanvaardt nooit nog een onoplosbare buur zodra de huidige wereld oplosbaar is. Met dezelfde instellingen steeg de beste score van 141,1 naar 277,7 (G6b). Een test controleert dat met een zeer warme run (500 → 100).
 - **Bij evenveel beoordelingen wint simulated annealing** (G7, 430,8 tegenover 362,0). Hill climbing gooit bij elke herstart zijn werk weg; simulated annealing bouwt het hele afkoelen verder op dezelfde wereld.
 
 ### 5.3 Lokale optima
 
-Hill climbing met random restart toont rechtstreeks hoe vaak hij vastloopt: elke herstart eindigt op een lokaal maximum, en die liggen ver uit elkaar. In G2 eindigde de laatste herstart op 78,5 terwijl de beste 144,2 haalde; in G4 op 146,9 tegenover 362,0. De grafiek van G12 (hieronder) toont het voor alle tien de herstarts: de beste wereld kwam uit de eerste herstart, en de negen andere bleven tussen ongeveer 50 en 110 steken. Met deze buurfunctie en evaluatie zit hill climbing dus bijna altijd vast ver onder het beste wat mogelijk is, en is een herstart vooral een nieuwe gok.
+Hill climbing met random restart toont rechtstreeks hoe vaak hij vastloopt: elke herstart eindigt op een lokaal maximum en die liggen ver uit elkaar. In G2 eindigde de laatste herstart op 78,5 terwijl de beste 144,2 haalde; in G4 op 146,9 tegenover 362,0. De grafiek van G12 (hieronder) toont het voor alle tien de herstarts: de beste wereld kwam uit de eerste herstart en de negen andere bleven tussen ongeveer 50 en 110 steken. Met deze buurfunctie en evaluatie zit hill climbing dus bijna altijd vast ver onder het beste wat mogelijk is en is een herstart vooral een nieuwe gok.
 
 ### 5.4 Met de gekozen evaluatiefunctie: G12 en G13
 
-Elke run toont nu een grafiek: grijs is de score van de huidige wereld, oranje de beste score tot nu toe, horizontaal het aantal beoordeelde werelden. Gemeten op de laptop, met de gekozen gewichten, seed 42 en evenveel beoordelingen voor elke generator.
+Elke run toont nu een grafiek: grijs is de score van de huidige wereld, oranje de beste score tot nu toe, horizontaal het aantal beoordeelde werelden. Gemeten met de gekozen gewichten, seed 42 en evenveel beoordelingen voor elke generator.
 
 | Meetwaarde | HC (G12) | SA 20 → 1 (G12) | SA 5 → 1 (G13) |
 | --- | --- | --- | --- |
@@ -419,15 +419,14 @@ Elke run toont nu een grafiek: grijs is de score van de huidige wereld, oranje d
 
 **Bespreking**
 
-- **Herhaalbaar op een andere pc.** De hill climbing-run van G12 gaf op de laptop vakje voor vakje dezelfde wereld als G11 op de desktop. Alleen de tijd verschilt. Eén voorbehoud: de evaluatie stopt ook na 2 seconden, en op een tragere pc zou een zware kandidaat die grens kunnen halen en dan 0 scoren. Een grens op het aantal toestanden is volledig herhaalbaar, een tijdsgrens niet.
-- **Simulated annealing 20 → 1 zwierf ongeveer 60 % van de stappen rond** op een lage score. Bij temperatuur 20 wordt een buur die 10 punten slechter is nog met kans e^(−10/20) ≈ 61 % aanvaard, dus klimt hij niet. Pas na het afkoelen stijgt hij gestaag, en op het einde was hij nog aan het stijgen.
-- **Met begintemperatuur 5 (G13) is het rondzwerven weg.** De kans voor dezelfde stap terug is nu e^(−10/5) ≈ 14 %. De oranje lijn stijgt meteen en blijft in trappen stijgen tot het einde; grijs blijft vlak onder oranje, met af en toe een kleine stap terug. Resultaat: de beste wereld van alle experimenten, 25 % hoger dan G12 bij evenveel beoordelingen, en beter op elk criterium (langste weg, meeste geduwde dozen, 1 ongebruikte doos van 25).
+- **Simulated annealing 20 → 1 zwierf ongeveer 60 % van de stappen rond** op een lage score. Bij temperatuur 20 wordt een buur die 10 punten slechter is nog met kans e^(−10/20) ≈ 61 % aanvaard, dus klimt hij niet. Pas na het afkoelen stijgt hij gestaag en op het einde was hij nog aan het stijgen.
+- **Met begintemperatuur 5 (G13) is het rondzwerven weg.** De kans voor dezelfde stap terug is nu e^(−10/5) ≈ 14 %. De oranje lijn stijgt meteen en blijft in trappen stijgen tot het einde; grijs blijft vlak onder oranje, met af en toe een kleine stap terug. Resultaat: de beste wereld van alle experimenten, 25 % hoger dan G12 bij evenveel beoordelingen en beter op elk criterium (langste weg, meeste geduwde dozen, 1 ongebruikte doos van 25).
 - **Een temperatuur is alleen hoog of laag in verhouding tot de scoreverschillen tussen buren.** Met deze evaluatie verschillen buren enkele tot enkele tientallen punten; 20 is dan nauwelijks een drempel, 5 wel.
 - **Klimmen is duurder.** G13 duurde alleen 18 min 20 s, langer dan G12 terwijl die naast een tweede run liep. Omdat G13 vroeg klimt, zijn bijna al zijn kandidaten moeilijke werelden die de solver tot vlak onder de grens dwingen. G12 beoordeelde meer dan de helft van zijn stappen goedkope, makkelijke werelden. Hoe snel een generator een goede wereld vindt, moet je dus in beoordelingen meten en niet in tijd.
 
 ### 5.5 Parallel (G8)
 
-Hill climbing (G4) en simulated annealing (G7) tegelijk gaven exact dezelfde werelden als apart. Dat bevestigt dat elke run een eigen `Random`, generator en evaluator heeft, en dat de gedeelde solver niets bewaart tussen twee oproepen. Samen waren ze klaar in 7 min 15 s in plaats van 12 min 26 s na elkaar: 1,7 keer sneller. Niet volledig 2 keer, omdat elke run 7 tot 8 % trager was dan alleen: ze delen geheugenbandbreedte en caches. Het dashboard bleef ondertussen bruikbaar.
+Hill climbing (G4) en simulated annealing (G7) tegelijk gaven exact dezelfde werelden als apart. Dat bevestigt dat elke run een eigen `Random`, generator en evaluator heeft en dat de gedeelde solver niets bewaart tussen twee oproepen. Samen waren ze klaar in 7 min 15 s in plaats van 12 min 26 s na elkaar: 1,7 keer sneller. Niet volledig 2 keer, omdat elke run 7 tot 8 % trager was dan alleen: ze delen geheugenbandbreedte en caches. Het dashboard bleef ondertussen bruikbaar.
 
 ![G8: twee generators parallel, elk met eigen vooruitgang en Stop-knop](docs/experimenten2/g8-parallel.png)
 
@@ -445,7 +444,7 @@ Met dezelfde evaluatie, seed en hetzelfde aantal beoordelingen:
 2. **Simulated annealing 20 → 1** (244,9): te warm voor deze scoreverschillen, zodat meer dan de helft van de stappen verloren gaat aan rondzwerven.
 3. **Hill climbing met random restart** (232,9) vindt snel een redelijke wereld, maar zit na elke herstart vast op een lokaal maximum en verspilt zo het grootste deel van zijn beoordelingen.
 
-De belangrijkste parameter is de begintemperatuur van simulated annealing, en de belangrijkste les is dat een beter zoekalgoritme ook sneller de zwakke plekken van de evaluatiefunctie vindt (G4, G7, G9).
+De belangrijkste parameter is de begintemperatuur van simulated annealing en de belangrijkste les is dat een beter zoekalgoritme ook sneller de zwakke plekken van de evaluatiefunctie vindt (G4, G7, G9).
 
 ---
 
@@ -460,20 +459,12 @@ De belangrijkste parameter is de begintemperatuur van simulated annealing, en de
 
 ## 7. Bronvermelding
 
-### Lesmateriaal
-
-- Slides Applied Programming 2026-27 (Odisee): pathfinding (BFS, A*, heuristieken, knippen van gekende toestanden) en local search (hill climbing, random restart, simulated annealing, afkoelschema's).
-- Opgave "Opdracht 2: Genereren van werelden", Applied Programming 2026-27.
-
-### Achtergrond
-
-- S. Russell en P. Norvig, *Artificial Intelligence: A Modern Approach*, 4e editie, Pearson, 2020: hoofdstuk 3 (BFS, A*, toelaatbare heuristieken) en hoofdstuk 4 (hill climbing, random restart, simulated annealing).
-
 ### Documentatie
 
 - [`PriorityQueue<TElement, TPriority>`](https://learn.microsoft.com/dotnet/api/system.collections.generic.priorityqueue-2): de wachtrij van A*.
 - [`GC.GetAllocatedBytesForCurrentThread`](https://learn.microsoft.com/dotnet/api/system.gc.getallocatedbytesforcurrentthread): geheugenmeting per thread.
-- [`CultureInfo.CurrentCulture`](https://learn.microsoft.com/dotnet/api/system.globalization.cultureinfo.currentculture): het gedrag van de cultuur in async methodes.
+- [`CultureInfo.CurrentCulture`](https://learn.microsoft.com/dotnet/fundamentals/runtime-libraries/system-globalization-cultureinfo-currentculture): de cultuur is per thread en taken erven ze van de aanroeper.
+- [ExecutionContext and SynchronizationContext](https://learn.microsoft.com/dotnet/standard/asynchronous-programming-patterns/executioncontext-synchronizationcontext): waarom de cultuur met een async methode meereist en een wijziging binnen `OnStartup` verloren ging.
 - [`FrameworkElement.Language`](https://learn.microsoft.com/dotnet/api/system.windows.frameworkelement.language): de taal van WPF-bindings.
 - [`UIElement.OnRender`](https://learn.microsoft.com/dotnet/api/system.windows.uielement.onrender) en [`StreamGeometry`](https://learn.microsoft.com/dotnet/api/system.windows.media.streamgeometry): de grafiek tekenen.
 - [`Progress<T>`](https://learn.microsoft.com/dotnet/api/system.progress-1) en [`CancellationToken`](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken): vooruitgang en stoppen.
