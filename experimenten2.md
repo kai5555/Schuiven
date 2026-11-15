@@ -2,7 +2,7 @@
 
 Dit verslag beschrijft hoe ik werelden laat oplossen en genereren, en welke experimenten ik daarbij heb gedaan. Elk experiment volgt hetzelfde patroon als in opdracht 1: wat ik heb ingesteld, wat ik zag (met een screenshot of tabel) en hoe ik dat verklaar. Alle screenshots staan in `docs/experimenten2/`, de gegenereerde werelden als JSON in `docs/experimenten2/werelden/`. Die bestanden kan je in het tabblad Solver of in Project1 laden en spelen.
 
-De experimenten hebben een code: **S** voor solvers, **M** voor geheugen en **G** voor generators. Ze zijn gemeten tussen 25 oktober en 13 november 2026. Tenzij anders vermeld gebruiken de generatorexperimenten **seed 42**, zodat ze eerlijk te vergelijken zijn: met dezelfde seed maakt een generator exact dezelfde keuzes.
+De experimenten hebben een code: **S** voor solvers, **M** voor geheugen en **G** voor generators. Tenzij anders vermeld gebruiken de generatorexperimenten **seed 42**, zodat ze eerlijk te vergelijken zijn: met dezelfde seed maakt een generator exact dezelfde keuzes.
 
 ---
 
@@ -34,7 +34,7 @@ Als extra kan `Project1`, het 3D-spel van opdracht 1, bewaarde werelden laden en
 
 De solvers en generators staan in een eigen project, zonder WPF en los van de spellogica. `Schuiven.Solving` en `Schuiven.Generation` zijn gewone .NET-libraries (`net10.0`, niet `net10.0-windows`), dus de compiler laat daar geen WPF-type toe.
 
-Voor de solver-demo heb ik de 3D-weergave uit `Project1` naar `Schuiven.Wpf` verhuisd (met `git mv`, zodat de geschiedenis behouden blijft). Zo gebruiken beide toepassingen dezelfde code om een wereld te tekenen en te animeren, zonder kopie.
+Ik heb de 3D-weergave uit `Project1` naar `Schuiven.Wpf` verhuisd. Zo gebruiken beide toepassingen dezelfde code om een wereld te tekenen en te animeren, zonder kopie.
 
 ### 1.3 Uitwisselbaarheid en dependency injection
 
@@ -51,7 +51,7 @@ Alles wat uitwisselbaar moet zijn, zit achter een interface:
 | `IWorldLoader` | `WorldLoader` (databank, met het lokale bestand als terugval) |
 | `IWorldRenderer`, `IAnimatedPieces` | `WorldRenderer`, `AnimatedPieces` (de 3D-weergave) |
 
-Elke klasse vraagt haar afhankelijkheden via de constructor, als interface. Samengesteld worden ze op één plaats, in `App.xaml.cs` (de *composition root*), met een DI-container (`Microsoft.Extensions.DependencyInjection`), in Project2 en in Project1. Per interface registreer ik welke klasse erbij hoort; de container leest de constructors en maakt alles in de juiste volgorde aan. Wat een instelling nodig heeft (de connection string, de grens van de evaluatie) of twee implementaties van dezelfde interface combineert (de online en de lokale werelden), wordt met een fabrieksfunctie geregistreerd. Met `ValidateOnBuild` faalt een ontbrekende registratie meteen bij het opstarten in plaats van later in de toepassing. In een eerste versie maakte `App.xaml.cs` alle objecten zelf aan met `new` (manuele dependency injection); de constructors van de klassen zijn bij de overstap naar de container niet veranderd, alleen het samenstellen. Het dashboard kent alleen de interfaces: alle `ISolver`- en `IGeneratorFactory`-registraties komen als `IEnumerable` binnen, dus een nieuwe solver of generator is één regel in `App.xaml.cs`. Een generator beschrijft zelf zijn instellingen als een lijst `GeneratorParameter`-objecten (naam, uitleg, standaardwaarde, minimum, maximum), en het dashboard toont die met een `ItemsControl` als schuifbalken, welke generator het ook is. Simulated annealing toevoegen was daardoor een nieuwe factory en één registratie, zonder aanpassing aan de XAML.
+Elke klasse vraagt haar afhankelijkheden via de constructor, als interface. Ze worden op 1 plaats samengesteld, in `App.xaml.cs`, met een DI-container (`Microsoft.Extensions.DependencyInjection`). Per interface registreer ik welke klasse erbij hoort; de container leest de constructors en maakt alles in de juiste volgorde aan. Wat een instelling nodig heeft (de connection string, de grens van de evaluatie) of twee implementaties van dezelfde interface combineert (de online en de lokale werelden), wordt met een fabrieksfunctie geregistreerd. Met `ValidateOnBuild` faalt een ontbrekende registratie meteen bij het opstarten in plaats van later in de toepassing. In een eerste versie maakte `App.xaml.cs` alle objecten zelf aan met `new` (manuele dependency injection); de constructors van de klassen zijn bij de overstap naar de container niet veranderd, alleen het samenstellen. Het dashboard kent alleen de interfaces: alle `ISolver`- en `IGeneratorFactory`-registraties komen als `IEnumerable` binnen, dus een nieuwe solver of generator is 1 regel in `App.xaml.cs`. Een generator beschrijft zelf zijn instellingen als een lijst `GeneratorParameter`-objecten (naam, uitleg, standaardwaarde, minimum, maximum) en het dashboard toont die met een `ItemsControl` als schuifbalken, welke generator het ook is. Simulated annealing toevoegen was daardoor een nieuwe factory en 1 registratie, zonder aanpassing aan de XAML.
 
 ### 1.4 Reageren en stoppen
 
@@ -61,10 +61,10 @@ Een solver of generator draait met `Task.Run` op een achtergrondthread. Elke run
 
 Alle testen slagen (73 in `Schuiven.Solving.Tests`, 36 in `Schuiven.Generation.Tests`, plus die van opdracht 1).
 
-- **`SolverContractTests`** is een abstracte klasse met de gevallen die elke solver moet doorstaan: doel al bereikt, kortste weg, rond een muur, een doos duwen, omlopen in plaats van twee dozen tegelijk te duwen, een ingesloten speler en een doos vast tegen de rand (geen oplossing), grens bereikt (`LimitReached` en niet `NoSolution`), annuleren, en de geheugenmeting. Drie subklassen draaien ze voor BFS en beide A*-varianten. Een nieuwe solver krijgt alle testen met één klasse van drie regels.
-- **`DatabaseWorldsTests`** lost elke databankwereld op (één testgeval per wereld) en speelt de oplossing af op het echte spel: geen enkele zet mag geweigerd worden en de wereld moet gewonnen zijn. Ze controleert ook dat A* even korte oplossingen vindt als BFS, en dat elke solver "Onoplosbaar" als onoplosbaar herkent. De werelden komen uit een JSON-export van de collectie, zodat de testen zonder internet draaien.
+- **`SolverContractTests`** is een abstracte klasse met de gevallen die elke solver moet doorstaan: doel al bereikt, kortste weg, rond een muur, een doos duwen, omlopen in plaats van twee dozen tegelijk te duwen, een ingesloten speler en een doos vast tegen de rand (geen oplossing), grens bereikt (`LimitReached` en niet `NoSolution`), annuleren en de geheugenmeting. Drie subklassen draaien ze voor BFS en beide A*-varianten. Een nieuwe solver krijgt alle testen met 1 klasse van drie regels.
+- **`DatabaseWorldsTests`** lost elke databankwereld op (1 testgeval per wereld) en speelt de oplossing af op het echte spel: geen enkele zet mag geweigerd worden en de wereld moet gewonnen zijn. Ze controleert ook dat A* even korte oplossingen vindt als BFS en dat elke solver "Onoplosbaar" als onoplosbaar herkent. De werelden komen uit een JSON-export van de collectie, zodat de testen zonder internet draaien.
 - **`DifficultyEvaluatorTests`** controleert de score van gekende werelden. Een nep-solver met een vaste oplossing laat toe de score exact na te rekenen (bv. 1 × 4 + 3 × 2 + 10 × log10(100) = 30).
-- **`HillClimbingGeneratorTests`** en **`SimulatedAnnealingGeneratorTests`** controleren dat een gegenereerde wereld oplosbaar is, dat dezelfde seed dezelfde wereld geeft, dat de beste score nooit daalt, dat stoppen werkt, dat de instellingen uit het dashboard gebruikt worden en binnen hun grenzen blijven, het geometrisch afkoelen, en dat simulated annealing nooit een onoplosbare wereld aanvaardt zodra de huidige wereld oplosbaar is.
+- **`HillClimbingGeneratorTests`** en **`SimulatedAnnealingGeneratorTests`** controleren dat een gegenereerde wereld oplosbaar is, dat dezelfde seed dezelfde wereld geeft, dat de beste score nooit daalt, dat stoppen werkt, dat de instellingen uit het dashboard gebruikt worden en binnen hun grenzen blijven, het geometrisch afkoelen en dat simulated annealing nooit een onoplosbare wereld aanvaardt zodra de huidige wereld oplosbaar is.
 - **`SavedWorldsTests`** en **`WorldDefinitionTests`** controleren dat een bewaarde wereld identiek terug geladen wordt en dat beschadigde werelden geweigerd worden.
 
 ### 1.6 Andere experimenten en keuzes
@@ -93,13 +93,13 @@ Alle testen slagen (73 in `Schuiven.Solving.Tests`, 36 in `Schuiven.Generation.T
 
 ### 2.1 Het model van opdracht 1 hergebruiken
 
-Ik heb het model (`Schuiven.Game`) niet aangepast voor de solver, maar een **omzetfunctie** gebruikt: `SolverGrid` leest één keer een `World` uit en zet die om naar een voorstelling die geschikt is om te zoeken. De spelregels staan daardoor twee keer in code (`World.TryMove` en `SolverGrid.TryMove`), maar de testen bewaken dat ze gelijk zijn: elke oplossing van de solver wordt afgespeeld op het echte `World`, en geen enkele zet mag geweigerd worden.
+Ik heb het model (`Schuiven.Game`) niet aangepast voor de solver, maar een **omzetfunctie** gebruikt: `SolverGrid` leest 1 keer een `World` uit en zet die om naar een voorstelling die geschikt is om te zoeken. De spelregels staan daardoor twee keer in code (`World.TryMove` en `SolverGrid.TryMove`), maar de testen bewaken dat ze gelijk zijn: elke oplossing van de solver wordt afgespeeld op het echte `World`, en geen enkele zet mag geweigerd worden.
 
-Waarom niet gewoon `World` gebruiken? `World` is een klasse met een lijst dozen, gemaakt om één spel te spelen. Een solver maakt miljoenen toestanden aan, bewaart ze in een `Dictionary` en vergelijkt ze. Met `World` zou elke toestand een kopie van een object met een lijst vragen, en vergelijken of hashen zou door die lijst moeten lopen.
+Waarom niet gewoon `World` gebruiken? `World` is een klasse met een lijst dozen, gemaakt om 1 spel te spelen. Een solver maakt miljoenen toestanden aan, bewaart ze in een `Dictionary` en vergelijkt ze. Met `World` zou elke toestand een kopie van een object met een lijst vragen, en vergelijken of hashen zou door die lijst moeten lopen.
 
 ### 2.2 Een compacte toestand
 
-Een wereld bestaat uit een vast deel (grootte en muren) en een veranderlijk deel (speler en dozen). `SolverGrid` houdt het vaste deel bij, één keer per wereld. Een toestand is alleen het veranderlijke deel:
+Een wereld bestaat uit een vast deel (grootte en muren) en een veranderlijk deel (speler en dozen). `SolverGrid` houdt het vaste deel bij, 1 keer per wereld. Een toestand is alleen het veranderlijke deel:
 
 ```csharp
 public readonly record struct SolverState(int Player, ulong Boxes0, ulong Boxes1, ulong Boxes2)
@@ -109,11 +109,11 @@ public readonly record struct SolverState(int Player, ulong Boxes0, ulong Boxes1
 - **Dozen als bitmasker.** Bit *n* staat aan als er een doos op vakje *n* staat. Drie `ulong`'s geven 192 bits, genoeg voor 144 vakjes. Een doos verschuiven is twee bits omdraaien met XOR.
 - **32 bytes per toestand**, een `int` en drie `ulong`'s, zonder verwijzingen naar andere objecten.
 - **Vergelijken en hashen.** Een `record struct` genereert `Equals` en `GetHashCode` over alle velden. Twee toestanden vergelijken is vier getallen vergelijken; een lijst dozen overlopen of sorteren is niet nodig. Omdat het een `struct` is, staat een toestand rechtstreeks in de arrays van `Dictionary` en `Queue`, zonder aparte heap-allocatie per toestand.
-- **Doeltest** in één bewerking: `Player % Columns == Columns - 1`.
+- **Doeltest** in 1 bewerking: `Player % Columns == Columns - 1`.
 
 ### 2.3 Voorstelling van een wereld voor de generator
 
-De generator werkt op een `Candidate`: een onveranderlijk rooster van 16 × 9 vakjes, elk `Empty`, `Wall` of `Box`. De speler staat altijd op vakje 0, linksboven. `With(index, cell)` geeft een nieuwe kandidaat met één vakje anders, zonder het origineel te wijzigen; zo kan een generator vrij buren proberen. `ToWorld()` zet een kandidaat om naar een gewone `World` (via `WorldParser`, dezelfde code als bij het laden), zodat de evaluatie dezelfde solver gebruikt als het tabblad Solver.
+De generator werkt op een `Candidate`: een onveranderlijk rooster van 16 × 9 vakjes, elk `Empty`, `Wall` of `Box`. De speler staat altijd op vakje 0, linksboven. `With(index, cell)` geeft een nieuwe kandidaat met 1 vakje anders, zonder het origineel te wijzigen; zo kan een generator vrij buren proberen. `ToWorld()` zet een kandidaat om naar een gewone `World` (via `WorldParser`, dezelfde code als bij het laden), zodat de evaluatie dezelfde solver gebruikt als het tabblad Solver.
 
 ---
 
@@ -121,14 +121,12 @@ De generator werkt op een `Candidate`: een onveranderlijk rooster van 16 × 9 va
 
 ### 3.1 De algoritmes
 
-- **BFS** (breadth-first search) bekijkt eerst alle toestanden op 1 zet, dan op 2 zetten, enzovoort. Omdat elke zet even veel kost, is de eerste oplossing die BFS vindt de kortste. Eén `Dictionary` dient tegelijk als lijst bezochte toestanden (zo wordt elke toestand maar één keer bekeken) en als weg terug: per toestand de vorige toestand en de zet.
+- **BFS** (breadth-first search) bekijkt eerst alle toestanden op 1 zet, dan op 2 zetten, enzovoort. Omdat elke zet even veel kost, is de eerste oplossing die BFS vindt de kortste. Eén `Dictionary` dient tegelijk als lijst bezochte toestanden (zo wordt elke toestand maar 1 keer bekeken) en als weg terug: per toestand de vorige toestand en de zet.
 - **A\*** ordent de wachtrij (`PriorityQueue`) op *f = g + h*: het aantal zetten tot nu toe plus een schatting van de zetten die nog nodig zijn. Zolang de schatting nooit te hoog is, is de eerste oplossing die uit de wachtrij komt nog altijd de kortste. Bij een gelijke *f* gaat de toestand met de meeste zetten voor, omdat die dichter bij het doel ligt.
-- **Heuristiek 1, kolommen tot het doel:** `Columns − 1 − kolom van de speler`. Een zet verschuift de speler hoogstens één kolom, dus deze schatting is nooit te hoog.
-- **Heuristiek 2, loopafstand rond de muren:** één BFS achteruit vanuit de doelkolom over alle vakjes zonder muur, dozen genegeerd, één keer per wereld. Dozen kunnen een weg alleen langer maken, dus ook deze schatting is nooit te hoog. Ze is wel altijd minstens zo hoog als de eerste, dus beter.
+- **Heuristiek 1, kolommen tot het doel:** `Columns − 1 − kolom van de speler`. Een zet verschuift de speler hoogstens 1 kolom, dus deze schatting is nooit te hoog.
+- **Heuristiek 2, loopafstand rond de muren:** 1 BFS achteruit vanuit de doelkolom over alle vakjes zonder muur, dozen genegeerd, 1 keer per wereld. Dozen kunnen een weg alleen langer maken, dus ook deze schatting is nooit te hoog. Ze is wel altijd minstens zo hoog als de eerste, dus beter.
 
 Elke solver stopt bij een grens (aantal bekeken toestanden of rekentijd) en geeft dan `LimitReached` terug, niet `NoSolution`: er kan dan nog een oplossing bestaan. `NoSolution` betekent dat alle bereikbare toestanden geprobeerd zijn.
-
-**Bekeken en verworpen:** het knippen van doodlopende posities uit de les (een doos in een hoek). Dat komt uit Sokoban, waar elke doos op een doel moet. Hier moet alleen de speler de rechterkolom halen, dus een doos in een hoek is gewoon een extra muur en geen doodlopende toestand.
 
 ### 3.2 Rekentijd, bekeken toestanden en lengte (S1, S2, S3)
 
@@ -156,9 +154,9 @@ Gemeten met `DatabaseWorldsTests` op alle oplosbare databankwerelden. De rekenti
 - **Overal dezelfde lengte.** Beide heuristieken schatten nooit te hoog, dus A* blijft optimaal. De test controleert dat per wereld.
 - **BFS haalt ongeveer 1 miljoen toestanden per seconde**, dus zijn rekentijd volgt het aantal toestanden.
 - **Het aantal dozen voorspelt het werk niet.** Omweg (41 dozen) kost BFS 1 993 toestanden, Pakhuis (8 dozen) 387 538. Wat telt, is hoeveel verschillende duwen mogelijk zijn voor de speler het doel haalt. De lengte voorspelt het ook niet: Dozenzee heeft de langste oplossing (72 zetten) maar minder toestanden dan Overvol (39 zetten), omdat de dozen er zo dicht staan dat er weinig keuze is.
-- **Open werelden: A* wint enorm.** AP gaat van 692 745 naar 292 toestanden. A* volgt het vrije pad naar rechts in plaats van eerst alle duwen in de buurt te proberen. Kennismaking: 16 toestanden = 15 zetten + de start, dus A* gaat rechtstreeks naar het doel.
+- **Open werelden: A\* wint enorm.** AP gaat van 692 745 naar 292 toestanden. A* volgt het vrije pad naar rechts in plaats van eerst alle duwen in de buurt te proberen. Kennismaking: 16 toestanden = 15 zetten + de start, dus A* gaat rechtstreeks naar het doel.
 - **Muren: de loopafstand wint.** In Pakhuis, met lange muren en smalle doorgangen, trekt "kolommen tellen" A* recht tegen een muur aan. De loopafstand kent de doorgangen: van 12 527 naar 323 toestanden. Ook Sluis en Doolhof winnen.
-- **Dozen: A* verliest.** In Dozenzee komt de omweg door dozen, en die negeren beide heuristieken. A* bekijkt 40 % minder toestanden dan BFS, maar is toch 21 % trager, omdat een toestand bij A* ongeveer 1,3 µs kost tegenover 0,64 µs bij BFS (priority queue, een extra `HashSet`, de kost per toestand bijhouden).
+- **Dozen: A\* verliest.** In Dozenzee komt de omweg door dozen, en die negeren beide heuristieken. A* bekijkt 40 % minder toestanden dan BFS, maar is toch 21 % trager, omdat een toestand bij A* ongeveer 1,3 µs kost tegenover 0,64 µs bij BFS (priority queue, een extra `HashSet`, de kost per toestand bijhouden).
 - **Een betere schatting garandeert niet altijd minder werk.** In Overvol bekijkt de loopafstand 97 toestanden meer dan de kolommen (0,1 %). Bij gelijke *f*-waarden haalt de priority queue de toestanden in een andere volgorde op.
 
 ### 3.3 Geheugengebruik (M1)
@@ -184,7 +182,7 @@ Toegewezen is niet hetzelfde als tegelijk in gebruik: een volle `Dictionary` maa
 | Doolhof | 122 | 0,0 | 81 | 0,0 | 54 | 0,0 |
 | Kennismaking | 99 | 0,0 | 30 | 0,0 | 30 | 0,0 |
 
-Geheugen per bewaarde toestand, voor de grote werelden (bij kleine werelden domineert de vaste overhead):
+Geheugen per bewaarde toestand (toegewezen bytes gedeeld door bewaarde toestanden), alleen waar een solver minstens tienduizenden toestanden bewaart. Bij weinig toestanden is de deling onbetrouwbaar: het geheugen is afgerond op 0,1 MB en een vast deel (het rooster, de afstandstabel van de heuristiek, de beginarrays van de dictionary en de wachtrij) hangt niet af van het aantal toestanden. Daarom staat er een streepje bij A* in AP (740 toestanden) en bij A* met loopafstand in Pakhuis (661).
 
 | Wereld | BFS | A* kolommen | A* loopafstand |
 | --- | --- | --- | --- |
@@ -199,7 +197,7 @@ Geheugen per bewaarde toestand, voor de grote werelden (bij kleine werelden domi
 **Bespreking**
 
 - **BFS bewaart veel meer dan het bekijkt.** Bij AP heeft BFS 692 745 toestanden bekeken, maar 1 530 717 bewaard. Toen het doel gevonden werd, stond dus meer dan de helft van het geheugen in de wachtrij: toestanden die gevonden maar nooit bekeken zijn. De rand van een breedte-eerst zoektocht groeit met elke stap.
-- **A\* gebruikt meer geheugen per toestand**, ongeveer 1,2 tot 1,8 keer zoveel. Een toestand staat bij A* in drie structuren: de dictionary met de beste kost en de weg terug, de set van al uitgewerkte toestanden, en de priority queue (soms meer dan eens). BFS heeft één dictionary en een gewone queue.
+- **A\* gebruikt meer geheugen per toestand**, ongeveer 1,2 tot 1,8 keer zoveel. Een toestand staat bij A* in drie structuren: de dictionary met de beste kost en de weg terug, de set van al uitgewerkte toestanden, en de priority queue (soms meer dan eens). BFS heeft 1 dictionary en een gewone queue.
 - **Toch wint A\* ruim in totaal**, omdat het veel minder toestanden bewaart: bij AP 0,2 MB tegenover 511,6 MB. Bij Dozenzee, waar de heuristiek weinig helpt, is het verschil klein (81,5 tegenover 108,1 MB).
 - **De bytes per toestand schommelen** (bij BFS 222 tot 350 B), omdat een dictionary in sprongen groeit. AP valt net na een vergroting.
 - **Gevolg voor de grens.** Met de standaardgrens van 1 000 000 bekeken toestanden kan BFS ongeveer 2 miljoen toestanden bewaren, dus enkele honderden MB. Daarom is het aantal toestanden een zinvolle grens, naast de rekentijd.
@@ -238,7 +236,7 @@ De evaluatie lost elke kandidaat op met A* (loopafstand), met een grens van 200 
 | Zetten | Lengte van de kortste oplossing |
 | Duwen | Aantal zetten in de oplossing die een doos duwen |
 | Zoekwerk | log10 van het aantal toestanden dat de solver nodig had |
-| Verschillende geduwde dozen | Hoeveel verschillende dozen de oplossing minstens één keer duwt |
+| Verschillende geduwde dozen | Hoeveel verschillende dozen de oplossing minstens 1 keer duwt |
 | Omweg | Zetten in de oplossing min de kortste wandeling rond de muren zonder dozen: hoeveel langer de dozen de weg maken |
 | Ongebruikte dozen | Dozen in de wereld die de oplossing nooit duwt: rommel |
 
@@ -250,7 +248,7 @@ Ik ben vertrokken van drie meetwaarden en heb na elk experiment bijgestuurd wat 
 
 | Run | Gewichten (zetten / duwen / zoekwerk / dozen / omweg / ongebruikt) | Zetten | Duwen | Geduwde dozen | Omweg | Toestanden | Dozen in de wereld | Probleem dat de run toonde |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| G1 | 1 / 3 / 10 / – / – / – | 24 | 19 | – | ≈ 9 | 3 415 | – | 19 duwen in 24 zetten: één doos voortduwen levert de helft van de score |
+| G1 | 1 / 3 / 10 / – / – / – | 24 | 19 | – | ≈ 9 | 3 415 | – | 19 duwen in 24 zetten: 1 doos voortduwen levert de helft van de score |
 | G2 | 1 / 3 / 10 / 0 / 0 / 0 | 35 | 19 | 7 | 12 | 165 365 | – | Duwen leveren nog 40 % |
 | G3 | 1 / 0 / 10 / 0 / 0 / 0 | 44 | 11 | 8 | 22 | 197 647 | – | Langere weg, maar zoekwerk zit tegen de grens; 12 keer trager |
 | G4 | 1 / 0 / 10 / 10 / 3 / 0 | 47 | 28 | 19 | 24 | 197 677 | – | "Verschillende dozen" levert 52 % van de score |
@@ -260,9 +258,9 @@ Ik ben vertrokken van drie meetwaarden en heb na elk experiment bijgestuurd wat 
 
 ![G1: de eerste versie, een wereld vol dozen die je gewoon voortduwt](docs/experimenten2/g1-wereld.png)
 
-**G1, de eerste versie** (zetten + 3 × duwen + 10 × zoekwerk). Bijna elke zet is een duw: de generator zet dozen op de kortste weg, en de speler duwt ze voor zich uit. Dat zijn veel duwen, maar geen moeilijke keuzes. Een vroegere run (G1b, score 132) was op dezelfde manier vol maar makkelijk: A* loste ze op in 2 ms en 1 639 toestanden.
+**G1, de eerste versie** (zetten + 3 × duwen + 10 × zoekwerk). Bijna elke zet is een duw: de generator zet dozen op de kortste weg en de speler duwt ze voor zich uit. Dat zijn veel duwen, maar geen moeilijke keuzes. Een vroegere run (G1b, score 132) was op dezelfde manier vol maar makkelijk: A* loste ze op in 2 ms en 1 639 toestanden.
 
-**G2 tot G4: één meetwaarde zwaarder of lichter.** Zonder punten voor duwen (G3) zoekt de generator lange omwegen (44 zetten, 22 omweg). Daarbij botst hij op een tweede probleem: het zoekwerk zit vlak onder de grens van 200 000, want daarboven geeft de solver `LimitReached` en wordt de score 0. Het zoekwerk kan dus nooit meer dan 10 × log10(200 000) ≈ 53 punten opleveren. Bovendien kosten zulke kandidaten honderdduizenden toestanden om te beoordelen, waardoor G3 12 keer trager was dan G2 (9 tegenover 68 werelden per seconde). In G4 belonen twee nieuwe meetwaarden verschillende dozen (10) en omweg (3). De weg wordt de langste tot dan toe, maar de dozen leveren nu de helft van de score.
+**G2 tot G4: 1 meetwaarde zwaarder of lichter.** Zonder punten voor duwen (G3) zoekt de generator lange omwegen (44 zetten, 22 omweg). Daarbij botst hij op een tweede probleem: het zoekwerk zit vlak onder de grens van 200 000, want daarboven geeft de solver `LimitReached` en wordt de score 0. Het zoekwerk kan dus nooit meer dan 10 × log10(200 000) ≈ 53 punten opleveren. Bovendien kosten zulke kandidaten honderdduizenden toestanden om te beoordelen, waardoor G3 12 keer trager was dan G2 (9 tegenover 68 werelden per seconde). In G4 belonen twee nieuwe meetwaarden verschillende dozen (10) en omweg (3). De weg wordt de langste tot dan toe, maar de dozen leveren nu de helft van de score.
 
 ![G4: verschillende dozen (gewicht 10) leveren de helft van de score](docs/experimenten2/g4-wereld.png)
 
@@ -305,7 +303,7 @@ De rommel verdween grotendeels, en de andere meetwaarden werden niet slechter ma
 Dit zijn ook de standaardwaarden in het dashboard. Per term:
 
 - **Zetten:** de lengte van de oplossing, de basis van moeilijkheid.
-- **Duwen, met een laag gewicht.** Bij gewicht 3 leverden ze 40 tot 49 % van de score (G1, G2) en buitte de generator dat uit met één doos die lang voortgeduwd werd.
+- **Duwen, met een laag gewicht.** Bij gewicht 3 leverden ze 40 tot 49 % van de score (G1, G2) en buitte de generator dat uit met 1 doos die lang voortgeduwd werd.
 - **Zoekwerk:** hoe moeilijk de wereld is voor een algoritme, los van de lengte. Een wereld waarin de solver veel moet proberen, heeft veel doodlopende keuzes.
 - **Verschillende geduwde dozen:** een puzzel waarin meerdere dozen weg moeten. Met gewicht 3 en niet 10, want bij 10 domineerde deze term (G4).
 - **Omweg:** de dozen moeten de weg echt versperren; een wereld waar je gewoon rechtdoor loopt, is niet moeilijk.
@@ -328,7 +326,7 @@ De beste wereld, uit G13 (hoofdstuk 5.4), heeft een oplossing van 59 zetten waar
 ### 5.1 Voorstelling, buurfunctie en acceptatieregels
 
 - **Voorstelling:** een `Candidate` (hoofdstuk 2.3). Een willekeurige startwereld krijgt per vakje een kans op een muur (standaard 20 %) en op een doos (10 %).
-- **Buurfunctie:** `ChangeOneCellNeighbourhood` kiest één willekeurig vakje (nooit het startvakje van de speler) en maakt er een van de twee andere soorten van: leeg → muur of doos, muur → leeg of doos, doos → leeg of muur. Zo kan elke wereld elke andere wereld bereiken, en is een buur een kleine stap: de score van een buur ligt meestal dicht bij die van de huidige wereld.
+- **Buurfunctie:** `ChangeOneCellNeighbourhood` kiest 1 willekeurig vakje (nooit het startvakje van de speler) en maakt er een van de twee andere soorten van: leeg → muur of doos, muur → leeg of doos, doos → leeg of muur. Zo kan elke wereld elke andere wereld bereiken, en is een buur een kleine stap: de score van een buur ligt meestal dicht bij die van de huidige wereld.
 - **Hill climbing (first-choice, met random restart):** probeer willekeurige buren en neem de eerste die beter scoort. Is geen van *n* buren beter (standaard 100), dan zit hij op een lokaal maximum en begint hij opnieuw met een nieuwe willekeurige wereld.
 - **Simulated annealing:** probeer een willekeurige buur. Een betere wordt altijd aanvaard, een slechtere met kans e^(Δ/T). De temperatuur *T* daalt geometrisch van een begin- naar een eindtemperatuur. Eerst zwerft de zoektocht vrij en ontsnapt hij aan lokale maxima, op het einde aanvaardt hij bijna alleen nog verbeteringen.
 - **Instelbaar in het dashboard:** herstarts, buren per stap, aantal stappen, begin- en eindtemperatuur, startwereld (% muren, % dozen), seed (0 = willekeurig) en de zes gewichten.
@@ -397,13 +395,13 @@ Hill climbing (G4) en simulated annealing (G7) tegelijk gaven exact dezelfde wer
 
 ### 5.6 Buurfuncties
 
-Ik heb één buurfunctie gebouwd en gemeten: één vakje wijzigen. Ze zit achter de interface `INeighbourhood`, dus een tweede buurfunctie is een nieuwe klasse en één regel in `App.xaml.cs`. Een alternatief dat ik overwogen maar niet gemeten heb, is twee vakjes van soort wisselen (een doos en een leeg vakje bijvoorbeeld). Dat behoudt het aantal muren en dozen, zodat de generator stukken verplaatst in plaats van toevoegt. Na G11 is dat minder nodig, omdat de strafterm het aantal dozen al in toom houdt.
+Ik heb 1 buurfunctie gebouwd en gemeten: 1 vakje wijzigen. Ze zit achter de interface `INeighbourhood`, dus een tweede buurfunctie is een nieuwe klasse en 1 regel in `App.xaml.cs`. Een alternatief dat ik overwogen maar niet gemeten heb, is twee vakjes van soort wisselen (een doos en een leeg vakje bijvoorbeeld). Dat behoudt het aantal muren en dozen, zodat de generator stukken verplaatst in plaats van toevoegt. Na G11 is dat minder nodig, omdat de strafterm het aantal dozen al in toom houdt.
 
 ### 5.7 Besluit over de generators
 
 Met dezelfde evaluatie, seed en hetzelfde aantal beoordelingen:
 
-1. **Simulated annealing 5 → 1** (304,9) is de beste. Hij verbetert één wereld geleidelijk en ontsnapt nog af en toe aan een lokaal maximum.
+1. **Simulated annealing 5 → 1** (304,9) is de beste. Hij verbetert 1 wereld geleidelijk en ontsnapt nog af en toe aan een lokaal maximum.
 2. **Simulated annealing 20 → 1** (244,9): te warm voor deze scoreverschillen, zodat meer dan de helft van de stappen verloren gaat aan rondzwerven.
 3. **Hill climbing met random restart** (232,9) vindt snel een redelijke wereld, maar zit na elke herstart vast op een lokaal maximum en verspilt zo het grootste deel van zijn beoordelingen.
 
@@ -413,7 +411,7 @@ De belangrijkste parameter is de begintemperatuur van simulated annealing, en de
 
 ## 6. Beperkingen en verder werk
 
-- **Eén run per instelling.** De vergelijkingen steunen telkens op één run met seed 42. Om een verschil hard te maken zou ik elke instelling met meerdere seeds draaien en de gemiddelden en spreiding vergelijken.
+- **Eén run per instelling.** De vergelijkingen steunen telkens op 1 run met seed 42. Om een verschil hard te maken zou ik elke instelling met meerdere seeds draaien en de gemiddelden en spreiding vergelijken.
 - **Het plafond van het zoekwerk.** De grens van 200 000 toestanden begrenst die term tot ongeveer 53 punten en maakt een klif in het zoeklandschap: een buur die net iets moeilijker is, scoort 0. Zoekwerk afknotten op een lagere waarde zou die klif wegnemen.
 - **Moeilijk voor een solver is niet hetzelfde als interessant voor een mens.** Meetwaarden zoals het aantal doodlopende keuzes of de lengte van de langste gang zouden daar dichter bij komen.
 - **Eén buurfunctie** (hoofdstuk 5.6).
