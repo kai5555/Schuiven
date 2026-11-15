@@ -19,6 +19,8 @@ Als extra kan `Project1`, het 3D-spel van opdracht 1, bewaarde werelden laden en
 
 ![Instellingen van de generator](docs/experimenten2/dashboard-instellingen.png)
 
+*Figuur 1: Het tabblad Generator: generator kiezen, parameters en gewichten instellen met schuifbalken.*
+
 ### 1.2 Opbouw van de solution
 
 | Project | Inhoud | Afhankelijk van |
@@ -78,11 +80,17 @@ Alle testen slagen (73 in `Schuiven.Solving.Tests`, 36 in `Schuiven.Generation.T
   | Een `.url`-bestand (geen JSON) | "... is geen geldig wereldenbestand" |
 
   ![Gegenereerde werelden geladen in het tabblad Solver](docs/experimenten2/laden-ok.png)
+
+  *Figuur 2: Bewaren en laden: twee gegenereerde werelden geladen uit een bestand in het tabblad Solver.*
   ![Een gegenereerde wereld gespeeld en gewonnen in Project1](docs/experimenten2/project1-gegenereerd.png)
+
+  *Figuur 3: Bewaren en laden: een gegenereerde wereld gespeeld en gewonnen in Project1.*
 
 - **Getallen in Nederlandse opmaak.** Tekst die in C# opgebouwd wordt (`$"{x:N0}"`) volgt de regio-instelling van Windows, maar WPF-bindings met `StringFormat` gebruiken altijd en-US. Op mijn laptop gaf dat `387,538` in de solver en `127,6` in de tabel. `UiCulture.Apply()` zet nu voor beide toepassingen `nl-BE`, voor C# (`CultureInfo.CurrentCulture`) en voor WPF (`FrameworkElement.LanguageProperty.OverrideMetadata`). De eerste versie riep dat aan in `OnStartup`, een `async void`-methode. Resultaat: de tabel was juist, maar de solver niet. Sinds .NET 4.6 reist `CurrentCulture` mee in de *execution context*, en een wijziging binnen een async methode wordt teruggedraaid zodra die methode terugkeert naar haar aanroeper. De oproep staat nu in de constructor van `App`, die synchroon is.
 
   ![Halve opmaak: de tabel is juist (127,6), de tekst nog niet (3,065)](docs/experimenten2/opmaak-async-generator.png)
+
+  *Figuur 4: Nederlandse opmaak, eerste versie: de tabel is juist (127,6), de tekst erboven nog niet (3,065 en 127.6).*
 
 - **Geheugen meten.** Zie hoofdstuk 3.3.
 - **Een grafiek per run.** Zie hoofdstuk 5.4. De grafiek is een eigen `FrameworkElement` dat zijn lijnen in `OnRender` tekent, zonder bibliotheek.
@@ -147,7 +155,11 @@ Gemeten met `DatabaseWorldsTests` op alle oplosbare databankwerelden. De rekenti
 | Kennismaking | 15 | 91 | 16 | 16 | 0,1 | 0,0 | 0,1 |
 
 ![Testuitvoer: BFS lost alle databankwerelden op](docs/experimenten2/s1-bfs-testen.png)
+
+*Figuur 5: S1: testuitvoer, BFS lost alle databankwerelden op.*
 ![Testuitvoer: A* vindt overal even korte oplossingen als BFS](docs/experimenten2/s2-s3-astar-testen.png)
+
+*Figuur 6: S2 en S3: testuitvoer, A\* vindt overal even korte oplossingen als BFS.*
 
 **Bespreking**
 
@@ -192,7 +204,11 @@ Geheugen per bewaarde toestand (toegewezen bytes gedeeld door bewaarde toestande
 | Dozenzee | ≈ 237 B | ≈ 292 B | ≈ 303 B |
 
 ![AP met BFS: 1.530.717 toestanden bewaard, 511,6 MB](docs/experimenten2/m1-ap-bfs.png)
+
+*Figuur 7: M1: AP met BFS, 1.530.717 toestanden bewaard, 511,6 MB toegewezen.*
 ![AP met A* (loopafstand): 740 toestanden bewaard, 0,2 MB](docs/experimenten2/m1-ap-astar-muren.png)
+
+*Figuur 8: M1: AP met A\* (loopafstand), 740 toestanden bewaard, 0,2 MB toegewezen.*
 
 **Bespreking**
 
@@ -212,7 +228,11 @@ Geheugen per bewaarde toestand (toegewezen bytes gedeeld door bewaarde toestande
 | A* (loopafstand) | `NoSolution` | 27 997 | 33,4 |
 
 ![Testuitvoer: alle drie de solvers herkennen "Onoplosbaar"](docs/experimenten2/s4-testuitvoer.png)
+
+*Figuur 9: S4: testuitvoer, alle drie de solvers herkennen "Onoplosbaar" na 27 997 toestanden.*
 ![De melding in het tabblad Solver](docs/experimenten2/s4-app.png)
+
+*Figuur 10: S4: de melding voor "Onoplosbaar" in het tabblad Solver.*
 
 In "Onoplosbaar" zit de speler linksboven opgesloten. De twee dozen in de afsluitende rij helpen niet: onder de ene staat nog een doos (twee tegelijk duwen mag niet), en boven de andere staat een muur (de speler kan er niet achter gaan staan).
 
@@ -258,13 +278,17 @@ Ik ben vertrokken van drie meetwaarden en heb na elk experiment bijgestuurd wat 
 
 ![G1: de eerste versie, een wereld vol dozen die je gewoon voortduwt](docs/experimenten2/g1-wereld.png)
 
+*Figuur 11: G1: de beste wereld met de eerste evaluatiefunctie (1 / 3 / 10): vol dozen die je gewoon voortduwt.*
+
 **G1, de eerste versie** (zetten + 3 × duwen + 10 × zoekwerk). Bijna elke zet is een duw: de generator zet dozen op de kortste weg en de speler duwt ze voor zich uit. Dat zijn veel duwen, maar geen moeilijke keuzes. Een vroegere run (G1b, score 132) was op dezelfde manier vol maar makkelijk: A* loste ze op in 2 ms en 1 639 toestanden.
 
 **G2 tot G4: 1 meetwaarde zwaarder of lichter.** Zonder punten voor duwen (G3) zoekt de generator lange omwegen (44 zetten, 22 omweg). Daarbij botst hij op een tweede probleem: het zoekwerk zit vlak onder de grens van 200 000, want daarboven geeft de solver `LimitReached` en wordt de score 0. Het zoekwerk kan dus nooit meer dan 10 × log10(200 000) ≈ 53 punten opleveren. Bovendien kosten zulke kandidaten honderdduizenden toestanden om te beoordelen, waardoor G3 12 keer trager was dan G2 (9 tegenover 68 werelden per seconde). In G4 belonen twee nieuwe meetwaarden verschillende dozen (10) en omweg (3). De weg wordt de langste tot dan toe, maar de dozen leveren nu de helft van de score.
 
 ![G4: verschillende dozen (gewicht 10) leveren de helft van de score](docs/experimenten2/g4-wereld.png)
 
-**De les van G1 tot G4: elke meetwaarde met een hoog gewicht wordt uitgebuit.** Wat je beloont, krijg je, ook als het niet echt moeilijkheid is. Een beter zoekalgoritme maakt dat alleen erger: in G7 vond simulated annealing met dezelfde gewichten nog meer dozen (24, goed voor 56 % van de score).
+*Figuur 12: G4: de beste wereld met gewichten 1 / 0 / 10 / 10 / 3: verschillende dozen leveren de helft van de score.*
+
+**De les van G1 tot G4: elke meetwaarde met een hoog gewicht wordt uitgebuit.** Wat je beloont, krijg je, ook als het niet echt moeilijk is. Een beter zoekalgoritme maakt dat alleen erger: in G7 vond simulated annealing met dezelfde gewichten nog meer dozen (24, goed voor 56 % van de score).
 
 **G9: gewichten in evenwicht.** Ik heb de gewichten gekozen op basis van de typische waarden uit G2 tot G4, zodat elke meetwaarde ongeveer evenveel kan opleveren:
 
@@ -276,9 +300,11 @@ Ik ben vertrokken van drie meetwaarden en heb na elk experiment bijgestuurd wat 
 | Verschillende dozen | 7–19 | 3 | 21–57 |
 | Omweg | 12–24 | 2 | 24–48 |
 
-Dat werkte: geen enkele meetwaarde haalde meer dan 25 % van de score. Maar de generator voegt zelf dozen toe. Uit het bewaarde JSON-bestand telde ik 36 dozen, waarvan 22 nooit geduwd worden. Een minder volle startwereld (G10) loste dat niet op: van ongeveer 7 dozen bij de start naar 22 op het einde, waarvan 16 ongebruikt. Elke extra doos kan de oplossing een beetje langer maken, en niets houdt de generator tegen.
+Dat werkte: geen enkele meetwaarde haalde meer dan 25 % van de score. Maar de generator voegt zelf dozen toe. In de gevonden wereld, geopend in het tabblad Solver, telde ik 36 dozen; de oplossing duwt er 14, dus 22 worden nooit geduwd. Een minder volle startwereld (G10) loste dat niet op: van ongeveer 7 dozen bij de start naar 22 op het einde, waarvan 16 ongebruikt. Elke extra doos kan de oplossing een beetje langer maken, en niets houdt de generator tegen.
 
 ![G9: in evenwicht, maar vol overbodige dozen](docs/experimenten2/g9-wereld.png)
+
+*Figuur 13: G9: de beste wereld met gewichten in evenwicht (1 / 1 / 10 / 3 / 2): 36 dozen, waarvan 22 nooit geduwd.*
 
 **G11: strafpunten voor ongebruikte dozen.** Een zesde meetwaarde wordt van de score afgetrokken, met gewicht 3, gelijk aan de beloning per geduwde doos. Een doos die de oplossing gebruikt levert dan +3 op, een overbodige doos kost −3. Met een strafterm kan de score van een oplosbare wereld onder 0 zakken, de score van een onoplosbare wereld. De generator zou dan een onoplosbare wereld verkiezen. Daarom krijgt een oplosbare wereld altijd minstens 0,1 (getest in `Penalty_NeverDropsASolvableWorldToZero`).
 
@@ -293,6 +319,8 @@ Dat werkte: geen enkele meetwaarde haalde meer dan 25 % van de score. Maar de ge
 De rommel verdween grotendeels, en de andere meetwaarden werden niet slechter maar beter. De straf dwingt de generator om dozen alleen te zetten waar ze de weg echt versperren. Wel steeg het aantal muren van 28 naar 40: de generator bouwt nu gangen in plaats van rommel. Muren straf ik niet af, omdat een muur die de weg vormt geen rommel is.
 
 ![G11: minder dozen, en die er staan doen ertoe](docs/experimenten2/g11-wereld.png)
+
+*Figuur 14: G11: de beste wereld met de strafterm voor ongebruikte dozen (1 / 1 / 10 / 3 / 2 / 3): 22 dozen, waarvan 5 ongebruikt.*
 
 ### 4.3 Eindkeuze
 
@@ -314,6 +342,8 @@ Dit zijn ook de standaardwaarden in het dashboard. Per term:
 De beste wereld, uit G13 (hoofdstuk 5.4), heeft een oplossing van 59 zetten waarin 24 verschillende dozen geduwd moeten worden, met 41 zetten omweg en 193 740 toestanden voor A*. Ter vergelijking: de moeilijkste databankwereld voor A* (Dozenzee) vraagt 248 803 toestanden, en de meeste databankwerelden minder dan 1 000.
 
 ![G13: de beste gegenereerde wereld (score 304,9)](docs/experimenten2/g13-wereld.png)
+
+*Figuur 15: G13: de beste gegenereerde wereld, simulated annealing 5 → 1 met de gekozen evaluatiefunctie (score 304,9).*
 
 - **Voor een algoritme: ja.** Ze vragen A* bijna 200 000 toestanden, BFS nog veel meer, en een kortste oplossing is twee tot vier keer langer dan de 15 zetten van een lege wereld.
 - **Voor een mens: deels.** Er zijn echte gangen en versperringen, en weinig overbodige stukken. Maar het blijft een willekeurig ogend rooster zonder een duidelijk "idee" zoals bij de handgemaakte werelden (Sluis, Pakhuis). De evaluatie meet moeilijkheid voor een solver, en dat is niet hetzelfde als een puzzel die een mens interessant vindt: een mens kijkt vooruit en ziet patronen, een solver probeert alles.
@@ -349,6 +379,8 @@ Zelfde gewichten (1 / 0 / 10 / 10 / 3) en seed 42.
 
 ![G6: te warm, de huidige wereld eindigt op score 0](docs/experimenten2/g6-generator.png)
 
+*Figuur 16: G6: simulated annealing 100 → 1 met de oude acceptatieregel; de huidige wereld eindigt op score 0.*
+
 - **G6: een ontwerpfout gevonden.** Bij temperatuur 100 aanvaardt simulated annealing een buur die 10 punten slechter is nog met kans e^(−10/100) ≈ 90 %. Hij zwierf zo naar onoplosbare werelden (score 0) en raakte daar niet meer weg: naast een onoplosbare wereld liggen vooral andere onoplosbare werelden met dezelfde score 0, en een gelijke buur wordt altijd aanvaard. Hij dwaalde rond op een vlakte van nullen, ook toen het al koud was. Dat ging snel (25 s), omdat de solver een ingesloten speler snel als onoplosbaar herkent.
 - **De oplossing:** simulated annealing aanvaardt nooit nog een onoplosbare buur zodra de huidige wereld oplosbaar is. Met dezelfde instellingen steeg de beste score van 141,1 naar 277,7 (G6b). Een test controleert dat met een zeer warme run (500 → 100).
 - **Bij evenveel beoordelingen wint simulated annealing** (G7, 430,8 tegenover 362,0). Hill climbing gooit bij elke herstart zijn werk weg; simulated annealing bouwt het hele afkoelen verder op dezelfde wereld.
@@ -376,8 +408,14 @@ Elke run toont nu een grafiek: grijs is de score van de huidige wereld, oranje d
 \* De twee runs van G12 liepen tegelijk.
 
 ![G12: hill climbing, de zaagtand van tien herstarts](docs/experimenten2/g12-grafiek-hc.png)
+
+*Figuur 17: G12: hill climbing, de zaagtand van tien herstarts; de beste wereld komt uit de eerste.*
 ![G12: simulated annealing 20 → 1, lang rondzwerven en pas op het einde klimmen](docs/experimenten2/g12-grafiek-sa.png)
+
+*Figuur 18: G12: simulated annealing 20 → 1, lang rondzwerven en pas na het afkoelen klimmen.*
 ![G13: simulated annealing 5 → 1, meteen klimmen en tot het einde verbeteren](docs/experimenten2/g13-grafiek.png)
+
+*Figuur 19: G13: simulated annealing 5 → 1, meteen klimmen en tot het einde verbeteren.*
 
 **Bespreking**
 
@@ -392,6 +430,8 @@ Elke run toont nu een grafiek: grijs is de score van de huidige wereld, oranje d
 Hill climbing (G4) en simulated annealing (G7) tegelijk gaven exact dezelfde werelden als apart. Dat bevestigt dat elke run een eigen `Random`, generator en evaluator heeft, en dat de gedeelde solver niets bewaart tussen twee oproepen. Samen waren ze klaar in 7 min 15 s in plaats van 12 min 26 s na elkaar: 1,7 keer sneller. Niet volledig 2 keer, omdat elke run 7 tot 8 % trager was dan alleen: ze delen geheugenbandbreedte en caches. Het dashboard bleef ondertussen bruikbaar.
 
 ![G8: twee generators parallel, elk met eigen vooruitgang en Stop-knop](docs/experimenten2/g8-parallel.png)
+
+*Figuur 20: G8: hill climbing en simulated annealing parallel, elk met eigen vooruitgang en Stop-knop.*
 
 ### 5.6 Buurfuncties
 
